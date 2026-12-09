@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>폰리페어 예상 매입가</title>
+<link rel="icon" type="image/png" href="../images/logo64.png">
+<meta name="claude:search" content="중고폰 예상 매입가를 알아보는 단계별 셀프 검수 페이지입니다. 아이폰이나 갤럭시 기종과 용량을 고르고, 그림을 보며 전원, 액정 깨짐, 화면 줄·점·잔상, 뒤판, 외관 기스를 차례로 체크하면 예상 매입가가 바로 계산됩니다. 중고폰 매입 견적 계산기, 휴대폰 시세 조회와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a customer selling one phone: calm, clear, trustworthy
+   IDEA a repair-shop inspection bench: the phone lies on a mat, each check marks it, the quote ticket updates
+   PICTURE the selected phone drawn large (front or back), damage you tick appears on it; price ticket under it
+   COLOUR white ground, 폰리페어 navy #16305C dominant band, signal blue #1F5FBF, price red #C62828
+   TYPE Noto Sans KR 900 for titles and the price, 400/500 body
+   LAYOUT laptop: phone + price left (sticky), step card right; phone: slim sticky price bar, small phone, step card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1322);--ink:light-dark(#111827,#e8edf6);--sub:light-dark(#5b6576,#9aa6ba);--navy:#16305C;--blue:light-dark(#1F5FBF,#6ea2ff);--red:light-dark(#C62828,#ff7a72);--line:light-dark(#dde3ec,#25324a);--card:light-dark(#f4f7fb,#121d31);--mat:light-dark(#e9eff8,#0f1a2d);--sel:light-dark(#e8f0ff,#16274a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px max(5vw,16px) 22px}
+header .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+.brand{font-weight:900;font-size:18px;letter-spacing:-.02em;opacity:.9;color:#fff;text-decoration:none}.brand:hover{opacity:1;text-decoration:underline}
+h1{margin:2px 0 0;font-size:clamp(28px,4.4vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:900}
+header p{margin:0;font-size:14px;opacity:.85}
+main{max-width:1180px;margin:0 auto;padding:24px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.bench{position:sticky;top:16px;background:var(--mat);border-radius:22px;padding:18px 18px 20px;display:grid;gap:14px}
+.ph{height:clamp(260px,46vh,440px);display:grid;place-items:center}
+.ph svg{height:100%;max-width:100%}
+.tag{font-size:14px;color:var(--sub);text-align:center;margin-top:-4px}
+.ticket{background:var(--bg);border-radius:16px;padding:14px 18px;border:1px solid var(--line)}
+.ticket .l{font-size:14px;color:var(--sub)}
+.price{font-weight:900;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.03em;color:var(--red);white-space:nowrap}
+.price small{font-size:.45em;color:var(--ink);font-weight:700;margin-left:4px}
+.price.na{font-size:24px;color:var(--ink)}
+.ticket .note{font-size:13px;color:var(--sub);margin-top:4px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.steps li{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--card);color:var(--sub)}
+.steps li.on{background:var(--navy);color:#fff}.steps li.ok{color:var(--blue);font-weight:700}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,30px)}
+h2{margin:0 0 6px;font-size:clamp(22px,2.8vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:900}
+.card>p{margin:0 0 18px;color:var(--sub)}
+.seg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrow b{font-size:16px}.tri{display:flex;flex-wrap:wrap;gap:6px}.tri button{padding:6px 10px;font-size:14px;min-height:40px}
+.tri button[data-v=u][aria-pressed=true]{border-color:var(--red)!important}
+.help{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;background:var(--bg);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:15px}
+.help svg{width:100%;height:auto}.help ol{margin:4px 0 0;padding-left:20px}
+.none{width:100%;margin-top:12px;padding:10px;font-weight:700}
+.warn{background:var(--bg);border-left:4px solid var(--red);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+@media(max-width:560px){.card .opts{grid-template-columns:1fr 1fr;gap:8px}.opts svg{height:84px}.opts b{font-size:15px}.opts span{font-size:12px}.help{grid-template-columns:96px minmax(0,1fr)}.hrow{grid-template-columns:minmax(0,1fr)}}
+.seg button,.chips button,.opts button,.nav button,.caps button,.tri button,button.none{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:44px}
+.seg button{flex:1 1 140px;font-size:18px;font-weight:700;padding:12px}
+button[aria-pressed=true]{border-color:var(--blue)!important;background:var(--sel)!important}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.search{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:12px}
+.fam{font-size:14px;font-weight:700;color:var(--sub);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:8px 14px;font-size:15px}
+.list{max-height:420px;overflow-y:auto;padding-right:4px}
+.caps{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.caps button{padding:10px 18px;font-size:17px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.opts button{padding:10px 10px 12px;display:grid;gap:6px;justify-items:center;text-align:center}
+.opts svg{width:100%;max-width:120px;height:120px}
+.opts b{font-size:16px}.opts span{font-size:13px;color:var(--sub);line-height:1.35}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.nav button{padding:10px 18px;font-weight:700}
+.nav .go{background:var(--navy);color:#fff;border-color:var(--navy)}
+.nav .go:disabled{opacity:.4;cursor:default}
+.empty{color:var(--sub);padding:12px 0}
+table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px}
+td{padding:9px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.minus{color:var(--blue)}
+.call{display:block;text-align:center;background:var(--red);color:#fff;border-radius:16px;padding:14px;font-size:20px;font-weight:900;text-decoration:none;margin-top:8px}
+.fine{font-size:13px;color:var(--sub);margin-top:12px}
+.stop{background:var(--bg);border:2px solid var(--red);border-radius:16px;padding:14px 16px;margin-top:4px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:12px}.bench{position:sticky;top:0;z-index:5;grid-template-columns:110px minmax(0,1fr);align-items:center;border-radius:0 0 18px 18px;margin:0 calc(-1*max(5vw,16px));padding:10px max(5vw,16px)}.ph{height:150px}.tag{display:none}.ticket{padding:8px 12px}.price{font-size:30px}.ticket .note{display:none}}
+@media(prefers-reduced-motion:no-preference){.price{transition:color .2s}.ph svg .dmg{animation:in .35s ease-out}@keyframes in{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header><div class="in"><div><a class="brand" href="../">← 폰리페어 홈</a><h1>내 폰 예상 매입가</h1></div><p id="basis">기종을 고르고 상태를 체크하면 예상가가 바로 나옵니다.</p></div></header>
+<main>
+<aside class="bench" aria-live="polite">
+<div class="ph" id="ph"></div>
+<div class="tag" id="tag">기종을 선택해 주세요</div>
+<div class="ticket"><div class="l" id="plabel">예상 매입가</div><div class="price na" id="price">—</div><div class="note" id="pnote">체크할수록 실제 검수가에 가까워집니다.</div></div>
+</aside>
+<section>
+<ol class="steps" id="steps"></ol>
+<div class="card" id="card"></div>
+</section>
+</main>
+<script>
+{
+const D={"date":"2026년 12월 8일","ded":1,"phone":"010-3008-0228","models":[{"br":"apple","n":"iPhone 18 Pro Max","f":"iPhone 18","s":"island","k":"","caps":[{"c":"2TB","A":234,"B":224,"U":null,"E":151,"bk":-6},{"c":"1TB","A":224,"B":214,"U":null,"E":146,"bk":-6},{"c":"512G","A":176,"B":166,"U":null,"E":136,"bk":-6},{"c":"256G","A":156,"B":146,"U":null,"E":126,"bk":-6}],"dd":{"u":40,"g":15,"mic":20,"face":25,"wifi":25,"cam":25,"chg":4,"btn":3,"lcd":null,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":87,"bB":87,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 18 Pro","f":"iPhone 18","s":"island","k":"","caps":[{"c":"2TB","A":211,"B":201,"U":null,"E":121,"bk":-6},{"c":"1TB","A":196,"B":186,"U":null,"E":116,"bk":-6},{"c":"512G","A":161,"B":151,"U":null,"E":106,"bk":-6},{"c":"256G","A":135,"B":125,"U":null,"E":96,"bk":-6}],"dd":{"u":40,"g":15,"mic":20,"face":25,"wifi":25,"cam":25,"chg":4,"btn":3,"lcd":null,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":87,"bB":87,"camglass":1,"camcolor":2}},{"br":"apple","n":"아이폰 듀오 DUO","f":"iPhone 18","s":"island","k":"","caps":[{"c":"2TB","A":246,"B":226,"U":216,"E":null,"bk":-6},{"c":"1TB","A":226,"B":206,"U":196,"E":null,"bk":-6},{"c":"512G","A":211,"B":191,"U":181,"E":null,"bk":-6},{"c":"256G","A":186,"B":166,"U":156,"E":null,"bk":-6}],"dd":{"u":40,"g":15,"mic":20,"face":25,"wifi":25,"cam":25,"chg":4,"btn":3,"lcd":null,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":87,"bB":87,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 17 Pro Max","f":"iPhone 17","s":"island","k":"","caps":[{"c":"1TB","A":143,"B":133,"U":null,"E":119,"bk":-6},{"c":"512G","A":138,"B":128,"U":null,"E":115,"bk":-6},{"c":"256G","A":125,"B":115,"U":null,"E":108,"bk":-6}],"dd":{"u":30,"g":13,"mic":20,"face":20,"wifi":20,"cam":20,"chg":4,"btn":3,"lcd":32,"e85":5,"e80":7,"ghost":null,"esim":17,"bBp":87,"bB":87,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 17 Pro","f":"iPhone 17","s":"island","k":"","caps":[{"c":"1TB","A":142,"B":132,"U":null,"E":96,"bk":-6},{"c":"512G","A":127,"B":116,"U":null,"E":88,"bk":-6},{"c":"256G","A":113,"B":102,"U":96,"E":78,"bk":-6}],"dd":{"u":30,"g":13,"mic":20,"face":20,"wifi":20,"cam":20,"chg":4,"btn":3,"lcd":32,"e85":5,"e80":7,"ghost":null,"esim":17,"bBp":87,"bB":87,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 17 Air","f":"iPhone 17","s":"island","k":"","caps":[{"c":"1TB","A":95,"B":86,"U":82,"E":61,"bk":-6},{"c":"512G","A":86,"B":77,"U":73,"E":59,"bk":-6},{"c":"256G","A":76,"B":68,"U":64,"E":51,"bk":-6}],"dd":{"u":30,"g":13,"mic":20,"face":20,"wifi":20,"cam":20,"chg":4,"btn":3,"lcd":28,"e85":5,"e80":7,"ghost":null,"esim":17,"bBp":87,"bB":87,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 17","f":"iPhone 17","s":"island","k":"","caps":[{"c":"512G","A":90,"B":82,"U":77,"E":64,"bk":-6},{"c":"256G","A":81,"B":71,"U":66,"E":54,"bk":-6}],"dd":{"u":30,"g":13,"mic":20,"face":20,"wifi":20,"cam":20,"chg":4,"btn":3,"lcd":27,"e85":5,"e80":7,"ghost":null,"esim":17,"bBp":87,"bB":87,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 17e","f":"iPhone 17","s":"island","k":"","caps":[{"c":"512G","A":58,"B":51,"U":null,"E":null,"bk":-6},{"c":"256G","A":50,"B":44,"U":null,"E":null,"bk":-6}],"dd":{"u":30,"g":13,"mic":20,"face":20,"wifi":20,"cam":20,"chg":4,"btn":3,"lcd":null,"e85":5,"e80":7,"ghost":null,"esim":17,"bBp":87,"bB":87,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 16 Pro Max","f":"iPhone 16","s":"island","k":"","caps":[{"c":"1TB","A":116,"B":106,"U":100,"E":77,"bk":-4},{"c":"512G","A":103,"B":95,"U":90,"E":76,"bk":-4},{"c":"256G","A":92,"B":82,"U":77,"E":68,"bk":-4}],"dd":{"u":23,"g":6,"mic":10,"face":15,"wifi":15,"cam":13,"chg":4,"btn":3,"lcd":30,"e85":3,"e80":5,"ghost":7,"esim":16,"bBp":87,"bB":85,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 16 Pro","f":"iPhone 16","s":"island","k":"","caps":[{"c":"1TB","A":96,"B":83,"U":null,"E":57,"bk":-4},{"c":"512G","A":93,"B":82,"U":null,"E":56,"bk":-4},{"c":"256G","A":82,"B":72,"U":null,"E":54,"bk":-4},{"c":"128G","A":75,"B":65,"U":null,"E":48,"bk":-4}],"dd":{"u":23,"g":6,"mic":10,"face":15,"wifi":15,"cam":13,"chg":4,"btn":3,"lcd":23,"e85":3,"e80":5,"ghost":7,"esim":16,"bBp":87,"bB":85,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 16 Plus","f":"iPhone 16","s":"island","k":"","caps":[{"c":"512G","A":91,"B":84,"U":80,"E":56,"bk":-3},{"c":"256G","A":82,"B":74,"U":70,"E":55,"bk":-3},{"c":"128G","A":73,"B":66,"U":62,"E":48,"bk":-3}],"dd":{"u":23,"g":6,"mic":10,"face":15,"wifi":15,"cam":13,"chg":4,"btn":3,"lcd":22,"e85":3,"e80":5,"ghost":7,"esim":9,"bBp":87,"bB":85,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 16","f":"iPhone 16","s":"island","k":"","caps":[{"c":"512G","A":80,"B":70,"U":65,"E":52,"bk":-3},{"c":"256G","A":74,"B":66,"U":61,"E":50,"bk":-3},{"c":"128G","A":64,"B":56,"U":52,"E":45,"bk":-3}],"dd":{"u":23,"g":6,"mic":10,"face":15,"wifi":15,"cam":13,"chg":4,"btn":3,"lcd":19,"e85":3,"e80":5,"ghost":7,"esim":9,"bBp":87,"bB":85,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 16e","f":"iPhone 16","s":"island","k":"","caps":[{"c":"512G","A":67,"B":60,"U":null,"E":30,"bk":-3},{"c":"256G","A":57,"B":50,"U":null,"E":29,"bk":-3},{"c":"128G","A":48,"B":41,"U":null,"E":24,"bk":-3}],"dd":{"u":23,"g":6,"mic":10,"face":15,"wifi":15,"cam":13,"chg":4,"btn":3,"lcd":16,"e85":3,"e80":5,"ghost":7,"esim":null,"bBp":87,"bB":85,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 15 Pro Max","f":"iPhone 15","s":"island","k":"","caps":[{"c":"1TB","A":94,"B":84,"U":80,"E":69,"bk":-3},{"c":"512G","A":91,"B":82,"U":79,"E":68,"bk":-3},{"c":"256G","A":83,"B":76,"U":72,"E":61,"bk":-3}],"dd":{"u":11,"g":5,"mic":5,"face":11,"wifi":11,"cam":12,"chg":2,"btn":2,"lcd":28,"e85":null,"e80":null,"ghost":7,"esim":7,"bBp":85,"bB":83,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 15 Pro","f":"iPhone 15","s":"island","k":"","caps":[{"c":"1TB","A":80,"B":69,"U":65,"E":49,"bk":-3},{"c":"512G","A":78,"B":68,"U":64,"E":49,"bk":-3},{"c":"256G","A":72,"B":63,"U":59,"E":47,"bk":-3},{"c":"128G","A":69,"B":60,"U":56,"E":44,"bk":-3}],"dd":{"u":11,"g":5,"mic":5,"face":11,"wifi":11,"cam":12,"chg":2,"btn":2,"lcd":22,"e85":null,"e80":null,"ghost":7,"esim":7,"bBp":85,"bB":83,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 15 Plus","f":"iPhone 15","s":"island","k":"","caps":[{"c":"512G","A":65,"B":58,"U":55,"E":41,"bk":-2},{"c":"256G","A":63,"B":56,"U":53,"E":40,"bk":-2},{"c":"128G","A":55,"B":49,"U":47,"E":35,"bk":-2}],"dd":{"u":11,"g":5,"mic":5,"face":11,"wifi":11,"cam":12,"chg":2,"btn":2,"lcd":15,"e85":null,"e80":null,"ghost":7,"esim":7,"bBp":85,"bB":83,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 15","f":"iPhone 15","s":"island","k":"","caps":[{"c":"512G","A":59,"B":50,"U":48,"E":36,"bk":-2},{"c":"256G","A":58,"B":49,"U":47,"E":35,"bk":-2},{"c":"128G","A":51,"B":44,"U":41,"E":32,"bk":-2}],"dd":{"u":11,"g":5,"mic":5,"face":11,"wifi":11,"cam":12,"chg":2,"btn":2,"lcd":14,"e85":null,"e80":null,"ghost":7,"esim":7,"bBp":85,"bB":83,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 14 Pro Max","f":"iPhone 14","s":"island","k":"","caps":[{"c":"1TB","A":74,"B":68,"U":65,"E":52,"bk":-2},{"c":"512G","A":73,"B":67,"U":64,"E":52,"bk":-2},{"c":"256G","A":71,"B":65,"U":62,"E":51,"bk":-2},{"c":"128G","A":66,"B":60,"U":56,"E":47,"bk":-2}],"dd":{"u":9,"g":4,"mic":3,"face":7.5,"wifi":6,"cam":7,"chg":2,"btn":2,"lcd":24,"e85":null,"e80":null,"ghost":7,"esim":5,"bBp":85,"bB":83,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 14 Pro","f":"iPhone 14","s":"island","k":"","caps":[{"c":"1TB","A":61,"B":55,"U":51,"E":38,"bk":-2},{"c":"512G","A":60,"B":54,"U":50,"E":38,"bk":-2},{"c":"256G","A":57,"B":51,"U":48,"E":37,"bk":-2},{"c":"128G","A":53,"B":48,"U":45,"E":34,"bk":-2}],"dd":{"u":9,"g":4,"mic":3,"face":7.5,"wifi":6,"cam":7,"chg":2,"btn":2,"lcd":19,"e85":null,"e80":null,"ghost":7,"esim":5,"bBp":85,"bB":83,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 14 Plus","f":"iPhone 14","s":"notch","k":"","caps":[{"c":"512G","A":49,"B":44,"U":41,"E":29,"bk":-2},{"c":"256G","A":48,"B":43,"U":40,"E":28,"bk":-2},{"c":"128G","A":43,"B":37,"U":34,"E":24,"bk":-2}],"dd":{"u":9,"g":4,"mic":3,"face":7.5,"wifi":6,"cam":7,"chg":2,"btn":2,"lcd":13,"e85":null,"e80":null,"ghost":7,"esim":5,"bBp":85,"bB":83,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 14","f":"iPhone 14","s":"notch","k":"","caps":[{"c":"512G","A":44,"B":38,"U":36,"E":24,"bk":-2},{"c":"256G","A":42,"B":36,"U":34,"E":23,"bk":-2},{"c":"128G","A":38,"B":32,"U":30,"E":19,"bk":-2}],"dd":{"u":9,"g":4,"mic":3,"face":7.5,"wifi":6,"cam":7,"chg":2,"btn":2,"lcd":10,"e85":null,"e80":null,"ghost":7,"esim":5,"bBp":85,"bB":83,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 13 Pro Max","f":"iPhone 13","s":"notch","k":"","caps":[{"c":"512G","A":51,"B":51,"U":48,"E":33,"bk":-2},{"c":"256G","A":50,"B":50,"U":48,"E":32,"bk":-2},{"c":"128G","A":46,"B":46,"U":43,"E":28,"bk":-2}],"dd":{"u":9,"g":3,"mic":2,"face":5.5,"wifi":5,"cam":5,"chg":2,"btn":2,"lcd":16,"e85":null,"e80":null,"ghost":6,"esim":null,"bBp":85,"bB":82,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 13 Pro","f":"iPhone 13","s":"notch","k":"","caps":[{"c":"512G","A":42,"B":42,"U":40,"E":29,"bk":-2},{"c":"256G","A":40,"B":40,"U":38,"E":28,"bk":-2},{"c":"128G","A":35,"B":35,"U":33,"E":25,"bk":-2}],"dd":{"u":9,"g":3,"mic":2,"face":5.5,"wifi":5,"cam":5,"chg":2,"btn":2,"lcd":12,"e85":null,"e80":null,"ghost":6,"esim":null,"bBp":85,"bB":82,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 13","f":"iPhone 13","s":"notch","k":"","caps":[{"c":"512G","A":33,"B":33,"U":31,"E":21,"bk":-2},{"c":"256G","A":32,"B":32,"U":30,"E":20,"bk":-2},{"c":"128G","A":27,"B":27,"U":25,"E":18,"bk":-2}],"dd":{"u":9,"g":3,"mic":2,"face":5.5,"wifi":5,"cam":5,"chg":2,"btn":2,"lcd":8,"e85":null,"e80":null,"ghost":6,"esim":null,"bBp":85,"bB":82,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 13 mini","f":"iPhone 13","s":"notch","k":"","caps":[{"c":"512G","A":26,"B":26,"U":24,"E":13,"bk":-2},{"c":"256G","A":25,"B":25,"U":23,"E":12,"bk":-2},{"c":"128G","A":20,"B":20,"U":19,"E":9,"bk":-2}],"dd":{"u":9,"g":3,"mic":2,"face":5.5,"wifi":5,"cam":5,"chg":2,"btn":2,"lcd":10,"e85":null,"e80":null,"ghost":6,"esim":null,"bBp":85,"bB":82,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 12 Pro Max","f":"iPhone 12","s":"notch","k":"","caps":[{"c":"512G","A":43,"B":43,"U":41,"E":30,"bk":-2},{"c":"256G","A":42,"B":42,"U":40,"E":29,"bk":-2},{"c":"128G","A":38,"B":38,"U":36,"E":26,"bk":-2}],"dd":{"u":6,"g":2,"mic":2,"face":3,"wifi":5,"cam":4.5,"chg":2,"btn":2,"lcd":13.5,"e85":null,"e80":null,"ghost":4,"esim":null,"bBp":85,"bB":80,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 12 Pro","f":"iPhone 12","s":"notch","k":"","caps":[{"c":"512G","A":31,"B":31,"U":29,"E":22,"bk":-2},{"c":"256G","A":30,"B":30,"U":28,"E":21,"bk":-2},{"c":"128G","A":28,"B":28,"U":26,"E":19,"bk":-2}],"dd":{"u":6,"g":2,"mic":2,"face":3,"wifi":5,"cam":4.5,"chg":2,"btn":2,"lcd":7.5,"e85":null,"e80":null,"ghost":4,"esim":null,"bBp":85,"bB":80,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 12","f":"iPhone 12","s":"notch","k":"","caps":[{"c":"256G","A":24,"B":24,"U":22,"E":16,"bk":-2},{"c":"128G","A":23,"B":23,"U":21,"E":15,"bk":-2},{"c":"64G","A":19,"B":19,"U":18,"E":13,"bk":-2}],"dd":{"u":6,"g":2,"mic":2,"face":3,"wifi":5,"cam":4.5,"chg":2,"btn":2,"lcd":7.5,"e85":null,"e80":null,"ghost":4,"esim":null,"bBp":85,"bB":80,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 12 mini","f":"iPhone 12","s":"notch","k":"","caps":[{"c":"256G","A":18,"B":18,"U":17,"E":8,"bk":-2},{"c":"128G","A":17,"B":17,"U":16,"E":7,"bk":-2},{"c":"64G","A":14,"B":14,"U":13,"E":5,"bk":-2}],"dd":{"u":6,"g":2,"mic":2,"face":3,"wifi":5,"cam":4.5,"chg":2,"btn":2,"lcd":5.5,"e85":null,"e80":null,"ghost":4,"esim":null,"bBp":85,"bB":80,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 11 Pro Max","f":"iPhone 11","s":"notch","k":"","caps":[{"c":"512G","A":27,"B":27,"U":25,"E":17,"bk":-2},{"c":"256G","A":27,"B":27,"U":25,"E":16,"bk":-2},{"c":"64G","A":24,"B":24,"U":22,"E":14,"bk":-2}],"dd":{"u":4.5,"g":2,"mic":1,"face":2.5,"wifi":4,"cam":3.5,"chg":2,"btn":2,"lcd":7.5,"e85":null,"e80":null,"ghost":3,"esim":null,"bBp":85,"bB":80,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 11 Pro","f":"iPhone 11","s":"notch","k":"","caps":[{"c":"512G","A":22,"B":22,"U":21,"E":15,"bk":-2},{"c":"256G","A":21,"B":21,"U":20,"E":14,"bk":-2},{"c":"64G","A":19,"B":19,"U":18,"E":12,"bk":-2}],"dd":{"u":4.5,"g":2,"mic":1,"face":2.5,"wifi":4,"cam":3.5,"chg":2,"btn":2,"lcd":4,"e85":null,"e80":null,"ghost":3,"esim":null,"bBp":85,"bB":80,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone 11","f":"iPhone 11","s":"notch","k":"","caps":[{"c":"256G","A":18,"B":18,"U":17,"E":12,"bk":-2},{"c":"128G","A":18,"B":18,"U":17,"E":12,"bk":-2},{"c":"64G","A":16,"B":16,"U":15,"E":11,"bk":-2}],"dd":{"u":4.5,"g":2,"mic":1,"face":2.5,"wifi":4,"cam":3.5,"chg":2,"btn":2,"lcd":2.5,"e85":null,"e80":null,"ghost":3,"esim":null,"bBp":85,"bB":80,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone SE3","f":"SE","s":"home","k":"","caps":[{"c":"256G","A":null,"B":17,"U":14,"E":6,"bk":null},{"c":"128G","A":null,"B":16,"U":13,"E":6,"bk":null},{"c":"64G","A":null,"B":13,"U":11,"E":5,"bk":null}],"dd":{"u":null,"g":null,"mic":null,"face":3.5,"wifi":3,"cam":3,"chg":2,"btn":2,"lcd":3,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":null,"bB":null,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone SE2","f":"SE","s":"home","k":"","caps":[{"c":"256G","A":null,"B":10,"U":8,"E":3,"bk":null},{"c":"128G","A":null,"B":10,"U":8,"E":3,"bk":null},{"c":"64G","A":null,"B":9,"U":7,"E":3,"bk":null}],"dd":{"u":null,"g":null,"mic":null,"face":3.5,"wifi":2,"cam":3,"chg":2,"btn":2,"lcd":2,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":null,"bB":null,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone XS Max","f":"X 시리즈","s":"notch","k":"","caps":[{"c":"512G","A":18,"B":18,"U":16,"E":9,"bk":null},{"c":"256G","A":18,"B":18,"U":16,"E":9,"bk":null},{"c":"64G","A":16,"B":16,"U":15,"E":8,"bk":null}],"dd":{"u":2,"g":null,"mic":null,"face":2,"wifi":3,"cam":2,"chg":2,"btn":2,"lcd":6,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":null,"bB":null,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone XS","f":"X 시리즈","s":"notch","k":"","caps":[{"c":"512G","A":14,"B":14,"U":13,"E":6,"bk":null},{"c":"256G","A":14,"B":14,"U":13,"E":6,"bk":null},{"c":"64G","A":12,"B":12,"U":11,"E":5,"bk":null}],"dd":{"u":2,"g":null,"mic":null,"face":2,"wifi":3,"cam":2,"chg":2,"btn":2,"lcd":3.5,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":null,"bB":null,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone XR","f":"X 시리즈","s":"notch","k":"","caps":[{"c":"256G","A":13,"B":13,"U":12,"E":6,"bk":null},{"c":"128G","A":13,"B":13,"U":12,"E":6,"bk":null},{"c":"64G","A":11,"B":11,"U":10,"E":6,"bk":null}],"dd":{"u":2,"g":null,"mic":null,"face":2,"wifi":3,"cam":2,"chg":2,"btn":2,"lcd":2,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":null,"bB":null,"camglass":1,"camcolor":2}},{"br":"apple","n":"iPhone X","f":"X 시리즈","s":"notch","k":"","caps":[{"c":"256G","A":12,"B":12,"U":11,"E":5,"bk":null},{"c":"64G","A":10,"B":10,"U":9,"E":4,"bk":null}],"dd":{"u":2,"g":null,"mic":null,"face":2,"wifi":3,"cam":2,"chg":2,"btn":2,"lcd":3.5,"e85":null,"e80":null,"ghost":null,"esim":null,"bBp":null,"bB":null,"camglass":1,"camcolor":2}},{"br":"sam","n":"폴드8 울트라","f":"폴드·플립","s":"fold","k":"F976","caps":[{"c":"512GB","A":142,"B":130,"U":null,"E":108,"bk":null},{"c":"256GB","A":139,"B":127,"U":null,"E":108,"bk":null}]},{"br":"sam","n":"폴드8","f":"폴드·플립","s":"fold","k":"F971","caps":[{"c":"512GB","A":132,"B":119,"U":null,"E":101,"bk":null},{"c":"256GB","A":130,"B":117,"U":null,"E":101,"bk":null}]},{"br":"sam","n":"폴드7","f":"폴드·플립","s":"fold","k":"F966","caps":[{"c":"512GB","A":96,"B":84,"U":null,"E":73,"bk":null},{"c":"256GB","A":95,"B":83,"U":null,"E":72,"bk":null}]},{"br":"sam","n":"폴드6 (핑크 -1)","f":"폴드·플립","s":"fold","k":"F956","caps":[{"c":"512GB","A":65,"B":53,"U":null,"E":48,"bk":null},{"c":"256GB","A":64,"B":52,"U":null,"E":48,"bk":null}]},{"br":"sam","n":"폴드5","f":"폴드·플립","s":"fold","k":"F946","caps":[{"c":"512GB","A":53,"B":46,"U":null,"E":37,"bk":null},{"c":"256GB","A":53,"B":46,"U":null,"E":37,"bk":null}]},{"br":"sam","n":"폴드4","f":"폴드·플립","s":"fold","k":"F936","caps":[{"c":"512GB","A":46,"B":37,"U":null,"E":27,"bk":null},{"c":"256GB","A":46,"B":37,"U":null,"E":27,"bk":null}]},{"br":"sam","n":"폴드3","f":"폴드·플립","s":"fold","k":"F926","caps":[{"c":"512GB","A":39,"B":31,"U":null,"E":20,"bk":null},{"c":"256GB","A":39,"B":31,"U":null,"E":20,"bk":null}]},{"br":"sam","n":"폴드2","f":"폴드·플립","s":"fold","k":"F916","caps":[{"c":"기본","A":35,"B":26,"U":null,"E":15,"bk":null}]},{"br":"sam","n":"폴드","f":"폴드·플립","s":"fold","k":"F907","caps":[{"c":"기본","A":24,"B":16,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"플립8","f":"폴드·플립","s":"flip","k":"F776","caps":[{"c":"512GB","A":86,"B":73,"U":null,"E":58,"bk":null},{"c":"256GB","A":85,"B":72,"U":null,"E":58,"bk":null}]},{"br":"sam","n":"플립7","f":"폴드·플립","s":"flip","k":"F766","caps":[{"c":"512GB","A":56,"B":48,"U":null,"E":41,"bk":null},{"c":"256GB","A":55,"B":48,"U":null,"E":41,"bk":null}]},{"br":"sam","n":"플립6","f":"폴드·플립","s":"flip","k":"F741","caps":[{"c":"기본","A":37,"B":30,"U":null,"E":21,"bk":null}]},{"br":"sam","n":"플립5","f":"폴드·플립","s":"flip","k":"F731","caps":[{"c":"기본","A":30,"B":24,"U":null,"E":15,"bk":null}]},{"br":"sam","n":"플립4","f":"폴드·플립","s":"flip","k":"F721","caps":[{"c":"기본","A":20,"B":16,"U":null,"E":12,"bk":null}]},{"br":"sam","n":"Z플립3","f":"폴드·플립","s":"flip","k":"F711","caps":[{"c":"기본","A":18,"B":13,"U":null,"E":9,"bk":null}]},{"br":"sam","n":"Z플립2","f":"폴드·플립","s":"flip","k":"F707","caps":[{"c":"기본","A":12,"B":9,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"Z플립","f":"폴드·플립","s":"flip","k":"F700","caps":[{"c":"기본","A":10,"B":8,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"S26 울트라","f":"갤럭시 S","s":"punch","k":"S948","caps":[{"c":"512GB","A":97,"B":90,"U":null,"E":81,"bk":null},{"c":"256GB","A":96,"B":89,"U":null,"E":81,"bk":null}]},{"br":"sam","n":"S26 플러스","f":"갤럭시 S","s":"punch","k":"S947","caps":[{"c":"256GB · 512GB는 1만원 더","A":75,"B":70,"U":null,"E":54,"bk":null}]},{"br":"sam","n":"S26","f":"갤럭시 S","s":"punch","k":"S942","caps":[{"c":"256GB · 512GB는 1만원 더","A":66,"B":60,"U":null,"E":52,"bk":null}]},{"br":"sam","n":"S25 울트라","f":"갤럭시 S","s":"punch","k":"S938","caps":[{"c":"512GB","A":73,"B":68,"U":null,"E":64,"bk":-1},{"c":"256GB","A":73,"B":68,"U":null,"E":64,"bk":-1}]},{"br":"sam","n":"S25 플러스","f":"갤럭시 S","s":"punch","k":"S936","caps":[{"c":"512GB","A":60,"B":54,"U":null,"E":45,"bk":-1},{"c":"256GB","A":59,"B":53,"U":null,"E":45,"bk":-1}]},{"br":"sam","n":"S25","f":"갤럭시 S","s":"punch","k":"S931","caps":[{"c":"512GB","A":53,"B":48,"U":null,"E":43,"bk":-1},{"c":"256GB","A":52,"B":48,"U":null,"E":43,"bk":-1}]},{"br":"sam","n":"S25 엣지","f":"갤럭시 S","s":"punch","k":"S937","caps":[{"c":"256GB · 512GB는 1만원 더","A":50,"B":45,"U":null,"E":33,"bk":null}]},{"br":"sam","n":"S25 FE","f":"갤럭시 S","s":"punch","k":"S731","caps":[{"c":"기본","A":47,"B":42,"U":null,"E":30,"bk":null}]},{"br":"sam","n":"S24 울트라","f":"갤럭시 S","s":"punch","k":"S928","caps":[{"c":"512GB","A":63,"B":58,"U":null,"E":51,"bk":-1},{"c":"256GB","A":62,"B":57,"U":null,"E":51,"bk":-1}]},{"br":"sam","n":"S24 플러스","f":"갤럭시 S","s":"punch","k":"S926","caps":[{"c":"512GB","A":45,"B":40,"U":null,"E":32,"bk":-1},{"c":"256GB","A":44,"B":44,"U":null,"E":32,"bk":-1}]},{"br":"sam","n":"S24","f":"갤럭시 S","s":"punch","k":"S921","caps":[{"c":"512GB","A":43,"B":38,"U":null,"E":32,"bk":-1},{"c":"256GB","A":42,"B":37,"U":null,"E":32,"bk":-1}]},{"br":"sam","n":"S24 FE","f":"갤럭시 S","s":"punch","k":"S721","caps":[{"c":"기본","A":37,"B":33,"U":null,"E":30,"bk":null}]},{"br":"sam","n":"S23 울트라","f":"갤럭시 S","s":"punch","k":"S918","caps":[{"c":"256GB · 512GB는 1만원 더","A":55,"B":50,"U":null,"E":40,"bk":-1}]},{"br":"sam","n":"S23 플러스","f":"갤럭시 S","s":"punch","k":"S916","caps":[{"c":"기본","A":36,"B":32,"U":null,"E":24,"bk":-1}]},{"br":"sam","n":"S23","f":"갤럭시 S","s":"punch","k":"S911","caps":[{"c":"기본","A":34,"B":30,"U":null,"E":25,"bk":-1}]},{"br":"sam","n":"S23 FE","f":"갤럭시 S","s":"punch","k":"S711","caps":[{"c":"기본","A":28,"B":23,"U":null,"E":19,"bk":null}]},{"br":"sam","n":"S22 울트라","f":"갤럭시 S","s":"punch","k":"S908","caps":[{"c":"기본","A":43,"B":39,"U":null,"E":30,"bk":-1}]},{"br":"sam","n":"S22+","f":"갤럭시 S","s":"punch","k":"S906","caps":[{"c":"기본","A":28,"B":23,"U":null,"E":16,"bk":null}]},{"br":"sam","n":"S22","f":"갤럭시 S","s":"punch","k":"S901","caps":[{"c":"기본","A":26,"B":21,"U":null,"E":15,"bk":null}]},{"br":"sam","n":"S21 울트라","f":"갤럭시 S","s":"punch","k":"G998","caps":[{"c":"기본","A":32,"B":29,"U":null,"E":23,"bk":null}]},{"br":"sam","n":"S21+","f":"갤럭시 S","s":"punch","k":"G996","caps":[{"c":"기본","A":20,"B":17,"U":null,"E":13,"bk":null}]},{"br":"sam","n":"S21","f":"갤럭시 S","s":"punch","k":"G991","caps":[{"c":"기본","A":18,"B":16,"U":null,"E":13,"bk":null}]},{"br":"sam","n":"S20 울트라","f":"갤럭시 S","s":"punch","k":"G988","caps":[{"c":"기본","A":23,"B":19,"U":null,"E":14,"bk":null}]},{"br":"sam","n":"S20+","f":"갤럭시 S","s":"punch","k":"G986","caps":[{"c":"기본","A":17,"B":14,"U":null,"E":10,"bk":null}]},{"br":"sam","n":"S20","f":"갤럭시 S","s":"punch","k":"G981","caps":[{"c":"기본","A":15,"B":13,"U":null,"E":9,"bk":null}]},{"br":"sam","n":"S20 FE","f":"갤럭시 S","s":"punch","k":"G781","caps":[{"c":"기본","A":12,"B":10,"U":null,"E":7,"bk":null}]},{"br":"sam","n":"S10e","f":"갤럭시 S","s":"punch","k":"G970","caps":[{"c":"기본","A":12,"B":11,"U":null,"E":9,"bk":null}]},{"br":"sam","n":"S10","f":"갤럭시 S","s":"punch","k":"G973","caps":[{"c":"기본","A":14,"B":13,"U":null,"E":10,"bk":null}]},{"br":"sam","n":"S10+","f":"갤럭시 S","s":"punch","k":"G975","caps":[{"c":"기본","A":16,"B":15,"U":null,"E":13,"bk":null}]},{"br":"sam","n":"S10 5G","f":"갤럭시 S","s":"punch","k":"G977","caps":[{"c":"기본","A":15,"B":13,"U":null,"E":9,"bk":null}]},{"br":"sam","n":"S9+","f":"갤럭시 S","s":"punch","k":"G965","caps":[{"c":"기본","A":11,"B":9,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"S9","f":"갤럭시 S","s":"punch","k":"G960","caps":[{"c":"기본","A":9,"B":8,"U":null,"E":5,"bk":null}]},{"br":"sam","n":"S8 플러스","f":"갤럭시 S","s":"punch","k":"G955","caps":[{"c":"기본","A":8,"B":7,"U":null,"E":4,"bk":null}]},{"br":"sam","n":"S8","f":"갤럭시 S","s":"punch","k":"G950","caps":[{"c":"기본","A":8,"B":7,"U":null,"E":4,"bk":null}]},{"br":"sam","n":"S7 엣지","f":"갤럭시 S","s":"punch","k":"G935","caps":[{"c":"기본","A":2,"B":1,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"S7","f":"갤럭시 S","s":"punch","k":"G930","caps":[{"c":"기본","A":2,"B":1,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"노트5","f":"갤럭시 노트","s":"punch","k":"N920","caps":[{"c":"기본","A":null,"B":1,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"노트7 FE","f":"갤럭시 노트","s":"punch","k":"N935","caps":[{"c":"기본","A":4,"B":2,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"노트8","f":"갤럭시 노트","s":"punch","k":"N950","caps":[{"c":"기본","A":9,"B":8,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"노트9","f":"갤럭시 노트","s":"punch","k":"N960","caps":[{"c":"기본","A":11,"B":10,"U":null,"E":7,"bk":null}]},{"br":"sam","n":"노트10","f":"갤럭시 노트","s":"punch","k":"N971","caps":[{"c":"기본","A":15,"B":13,"U":null,"E":10,"bk":null}]},{"br":"sam","n":"노트10+","f":"갤럭시 노트","s":"punch","k":"N976","caps":[{"c":"기본","A":19,"B":17,"U":null,"E":15,"bk":null}]},{"br":"sam","n":"노트20","f":"갤럭시 노트","s":"punch","k":"N981","caps":[{"c":"기본","A":17,"B":15,"U":null,"E":8,"bk":null}]},{"br":"sam","n":"노트20 울트라","f":"갤럭시 노트","s":"punch","k":"N986","caps":[{"c":"기본","A":28,"B":26,"U":null,"E":21,"bk":null}]},{"br":"sam","n":"A10e","f":"A·M·기타","s":"punch","k":"A102","caps":[{"c":"기본","A":2,"B":2,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A10","f":"A·M·기타","s":"punch","k":"A105","caps":[{"c":"기본","A":3,"B":3,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A12","f":"A·M·기타","s":"punch","k":"A125","caps":[{"c":"기본","A":5,"B":5,"U":null,"E":1,"bk":null}]},{"br":"sam","n":"A13 (A135)","f":"A·M·기타","s":"punch","k":"A135","caps":[{"c":"기본","A":7,"B":7,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"A13 (A136)","f":"A·M·기타","s":"punch","k":"A136","caps":[{"c":"기본","A":7,"B":7,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"A15","f":"A·M·기타","s":"punch","k":"A155","caps":[{"c":"기본","A":11,"B":11,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"버디3","f":"A·M·기타","s":"punch","k":"A156","caps":[{"c":"기본","A":11,"B":11,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"A16","f":"A·M·기타","s":"punch","k":"A165","caps":[{"c":"기본","A":13,"B":13,"U":null,"E":7,"bk":null}]},{"br":"sam","n":"버디4","f":"A·M·기타","s":"punch","k":"A166","caps":[{"c":"기본","A":13,"B":13,"U":null,"E":7,"bk":null}]},{"br":"sam","n":"A17","f":"A·M·기타","s":"punch","k":"A175","caps":[{"c":"기본","A":14,"B":14,"U":null,"E":8,"bk":null}]},{"br":"sam","n":"갤럭시 진2","f":"A·M·기타","s":"punch","k":"A202","caps":[{"c":"기본","A":2,"B":2,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"와이드4","f":"A·M·기타","s":"punch","k":"A205","caps":[{"c":"기본","A":2,"B":2,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A21","f":"A·M·기타","s":"punch","k":"A217","caps":[{"c":"기본","A":5,"B":5,"U":null,"E":2,"bk":null}]},{"br":"sam","n":"A22","f":"A·M·기타","s":"punch","k":"A226","caps":[{"c":"기본","A":7,"B":7,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"A23","f":"A·M·기타","s":"punch","k":"A235","caps":[{"c":"기본","A":10,"B":10,"U":null,"E":5,"bk":null}]},{"br":"sam","n":"A24","f":"A·M·기타","s":"punch","k":"A245","caps":[{"c":"기본","A":10,"B":10,"U":null,"E":7,"bk":null}]},{"br":"sam","n":"A25","f":"A·M·기타","s":"punch","k":"A256","caps":[{"c":"256GB","A":13,"B":13,"U":null,"E":8,"bk":null}]},{"br":"sam","n":"A30","f":"A·M·기타","s":"punch","k":"A305","caps":[{"c":"기본","A":3,"B":3,"U":null,"E":1,"bk":null}]},{"br":"sam","n":"A31","f":"A·M·기타","s":"punch","k":"A315","caps":[{"c":"기본","A":6,"B":6,"U":null,"E":4,"bk":null}]},{"br":"sam","n":"A32","f":"A·M·기타","s":"punch","k":"A325","caps":[{"c":"기본","A":9,"B":9,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"갤럭시 점프","f":"A·M·기타","s":"punch","k":"A326","caps":[{"c":"기본","A":9,"B":9,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"A33","f":"A·M·기타","s":"punch","k":"A336","caps":[{"c":"기본","A":13,"B":13,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"A34","f":"A·M·기타","s":"punch","k":"A346","caps":[{"c":"기본","A":13,"B":13,"U":null,"E":7,"bk":null}]},{"br":"sam","n":"A35","f":"A·M·기타","s":"punch","k":"A356","caps":[{"c":"기본","A":20,"B":20,"U":null,"E":9,"bk":null}]},{"br":"sam","n":"A36","f":"A·M·기타","s":"punch","k":"A366","caps":[{"c":"기본","A":20,"B":20,"U":null,"E":12,"bk":null}]},{"br":"sam","n":"A40","f":"A·M·기타","s":"punch","k":"A405","caps":[{"c":"기본","A":3,"B":3,"U":null,"E":1,"bk":null}]},{"br":"sam","n":"A42","f":"A·M·기타","s":"punch","k":"A426","caps":[{"c":"기본","A":9,"B":9,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"A50","f":"A·M·기타","s":"punch","k":"A505","caps":[{"c":"기본","A":4,"B":4,"U":null,"E":1,"bk":null}]},{"br":"sam","n":"A51","f":"A·M·기타","s":"punch","k":"A516","caps":[{"c":"기본","A":10,"B":10,"U":null,"E":4,"bk":null}]},{"br":"sam","n":"A5(2017)","f":"A·M·기타","s":"punch","k":"A520","caps":[{"c":"기본","A":1,"B":1,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A52","f":"A·M·기타","s":"punch","k":"A526","caps":[{"c":"기본","A":11,"B":11,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"A52S","f":"A·M·기타","s":"punch","k":"A528","caps":[{"c":"기본","A":11,"B":11,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"A8(2018)","f":"A·M·기타","s":"punch","k":"A530","caps":[{"c":"기본","A":2,"B":2,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A53","f":"A·M·기타","s":"punch","k":"A536","caps":[{"c":"기본","A":13,"B":13,"U":null,"E":7,"bk":null}]},{"br":"sam","n":"퀀텀4","f":"A·M·기타","s":"punch","k":"A546","caps":[{"c":"기본","A":18,"B":18,"U":null,"E":11,"bk":null}]},{"br":"sam","n":"퀀텀5","f":"A·M·기타","s":"punch","k":"A556","caps":[{"c":"기본","A":21,"B":21,"U":null,"E":12,"bk":null}]},{"br":"sam","n":"퀀텀6","f":"A·M·기타","s":"punch","k":"A566","caps":[{"c":"기본","A":22,"B":22,"U":null,"E":14,"bk":null}]},{"br":"sam","n":"A6","f":"A·M·기타","s":"punch","k":"A600","caps":[{"c":"기본","A":1,"B":1,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"진(JEAN)","f":"A·M·기타","s":"punch","k":"A605","caps":[{"c":"기본","A":1,"B":1,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A70","f":"A·M·기타","s":"punch","k":"A705","caps":[{"c":"기본","A":6,"B":6,"U":null,"E":2,"bk":null}]},{"br":"sam","n":"A71(퀀텀)","f":"A·M·기타","s":"punch","k":"A716","caps":[{"c":"기본","A":9,"B":9,"U":null,"E":5,"bk":null}]},{"br":"sam","n":"A7(2018)","f":"A·M·기타","s":"punch","k":"A750","caps":[{"c":"기본","A":3,"B":3,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A80","f":"A·M·기타","s":"punch","k":"A805","caps":[{"c":"기본","A":11,"B":11,"U":null,"E":4,"bk":null}]},{"br":"sam","n":"퀀텀2","f":"A·M·기타","s":"punch","k":"A826","caps":[{"c":"기본","A":11,"B":11,"U":null,"E":8,"bk":null}]},{"br":"sam","n":"A90","f":"A·M·기타","s":"punch","k":"A908","caps":[{"c":"기본","A":10,"B":10,"U":null,"E":4,"bk":null}]},{"br":"sam","n":"A9(2018)","f":"A·M·기타","s":"punch","k":"A920","caps":[{"c":"기본","A":5,"B":5,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"스타일폴더","f":"A·M·기타","s":"folder","k":"M120","caps":[{"c":"기본","A":3,"B":2,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"스타일폴더2","f":"A·M·기타","s":"folder","k":"M140","caps":[{"c":"기본","A":5,"B":4,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"와이드5","f":"A·M·기타","s":"punch","k":"E426","caps":[{"c":"기본","A":6,"B":6,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"갤럭시 X커버","f":"A·M·기타","s":"punch","k":"G525","caps":[{"c":"기본","A":3,"B":3,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A8 스타","f":"A·M·기타","s":"punch","k":"G885","caps":[{"c":"기본","A":3,"B":3,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"A9 프로","f":"A·M·기타","s":"punch","k":"G887","caps":[{"c":"기본","A":4,"B":4,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"M12","f":"A·M·기타","s":"punch","k":"M127","caps":[{"c":"기본","A":4,"B":4,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"와이드7","f":"A·M·기타","s":"punch","k":"M156","caps":[{"c":"기본","A":11,"B":11,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"와이드8","f":"A·M·기타","s":"punch","k":"M166","caps":[{"c":"기본","A":13,"B":13,"U":null,"E":7,"bk":null}]},{"br":"sam","n":"M20","f":"A·M·기타","s":"punch","k":"M205","caps":[{"c":"기본","A":3,"B":3,"U":null,"E":0,"bk":null}]},{"br":"sam","n":"갤럭시 버디2","f":"A·M·기타","s":"punch","k":"M236","caps":[{"c":"기본","A":9,"B":9,"U":null,"E":5,"bk":null}]},{"br":"sam","n":"갤럭시 점프2","f":"A·M·기타","s":"punch","k":"M336","caps":[{"c":"기본","A":9,"B":9,"U":null,"E":5,"bk":null}]},{"br":"sam","n":"갤럭시 점프4","f":"A·M·기타","s":"punch","k":"M366","caps":[{"c":"기본","A":14,"B":14,"U":null,"E":6,"bk":null}]},{"br":"sam","n":"갤럭시 점프3","f":"A·M·기타","s":"punch","k":"M446","caps":[{"c":"기본","A":9,"B":9,"U":null,"E":3,"bk":null}]},{"br":"sam","n":"갤럭시 퀀텀3","f":"A·M·기타","s":"punch","k":"M536","caps":[{"c":"기본","A":11,"B":11,"U":null,"E":5,"bk":null}]}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/아이폰/g,'iphone').replace(/갤럭시/g,'').replace(/프로/g,'pro').replace(/맥스/g,'max').replace(/플러스|\+/g,'plus').replace(/울트라/g,'ultra').replace(/미니/g,'mini').replace(/에어/g,'air').replace(/엣지/g,'edge').replace(/[\s()·_-]/g,'');
+D.models.forEach((m,i)=>{m.i=i;m.key=norm(m.n+' '+m.k+(m.br=='apple'?'':' galaxy'))});
+const S={br:null,m:null,c:null,step:0,ans:{}};
+const LABEL={model:'기종',power:'전원·잠금',crack:'액정',disp:'화면',back:'뒤판',hist:'수리이력',func:'기능',cam:'카메라',bat:'배터리',ext:'외관',result:'결과'};
+const FLOW_APPLE=['model','power','crack','disp','back','hist','func','cam','bat','ext','result'];
+const FLOW_SAM=['model','power','crack','disp','back','ext','result'];
+const flow=()=>S.br=='apple'?FLOW_APPLE:FLOW_SAM;
+const cur=()=>flow()[S.step];
+const num=x=>x==null||x===0?null:x;
+const isApple=()=>!!S.m&&S.m.br=='apple';
+
+/* ---------- 항목 ---------- */
+const DISP={line:['줄','세로나 가로로 선이 생김'],dot:['점','밝은 점·검은 점·불량 화소'],ghost:['잔상','이전 화면이 흐릿하게 남음'],stain:['멍','얼룩·번짐·검은 멍'],touch:['터치 불량','눌러도 반응이 없거나 저절로 눌림']};
+const EXT={A:['외관 깨끗','기스가 거의 보이지 않음'],B:['생활기스','가까이 보면 잔기스가 있음'],C:['기스 많음·찍힘','눈에 띄는 기스나 모서리 찍힘']};
+const EXT_APPLE={A:['테두리 깨끗','옆면 금속에 기스가 거의 없음'],B:['테두리 생활기스','가까이 보면 잔기스가 있음'],C:['테두리 찍힘·벗겨짐','눈에 띄는 찍힘이나 도색 벗겨짐']};
+const PARTS={screen:'디스플레이 (화면)',battery:'배터리',camera:'카메라',etc:'그 외 부품'};
+const HV={n:'없음',g:'정품 부품',u:'알 수 없는 부품'};
+const FUNC={face:['Face ID·Touch ID','얼굴·지문 인식이 안 됨'],chg:['충전','충전이 안 되거나 자주 끊김'],btn:['버튼','전원·음량·무음 버튼이 안 눌림'],wifi:['와이파이·나침반','와이파이가 안 잡히거나 나침반 이상'],mic:['통화·녹음','상대가 내 목소리를 못 듣거나 녹음 소리 없음'],esim:['해외판 (e심 전용)','미국 등 해외에서 산, 유심 칸이 없는 폰']};
+const CAM={shake:['카메라 떨림','초점이 안 잡히고 화면이 떨리거나 소리가 남'],spot:['렌즈 속 멍·얼룩','광각·일반·망원 중 하나라도 사진에 얼룩'],glass:['카메라 유리 깨짐','뒷면 카메라 렌즈 유리에 금이 감'],color:['사진 색 이상','사진이 변색되거나 앞카메라가 푸르게 나옴']};
+
+/* ---------- 가격 계산: 답하지 않은 항목은 가장 좋은 상태로 가정 ---------- */
+const X=v=>v==null?NaN:Math.ceil(v+1-1e-9);  // 홈페이지 차감 = 올림(원본 차감 + 1만원)
+function histCnt(h){let g=0,u=0;if(h)for(const k in h){if(h[k]=='g')g++;else if(h[k]=='u')u++}return{g,u}}
+function eTrig(a){
+  const dp=(a.disp||[]).length>0;
+  if(!isApple())return a.crack===true||dp||a.back===true;
+  const H=histCnt(a.hist);
+  return a.crack===true||a.crack==='scr'||dp||a.back===true||a.back==='scr'||H.g+H.u>0||(a.func||[]).length>0||(a.cam||[]).length>0;
+}
+function calc(a){
+  const m=S.m,c=m&&m.caps[S.c];if(!c)return null;
+  if(a.power===false)return{stop:true};
+  if(m.br!='apple'){
+    let base;
+    if(a.back===true&&c.bk!=null)base=num(c.E)!=null?c.E+c.bk:null;
+    else if(eTrig(a))base=num(c.E);
+    else if(a.ext==='B')base=num(c.B);
+    else if(a.ext==='C')base=num(c.E);
+    else base=num(c.A)??num(c.B);
+    if(base==null)return{na:true};
+    const p=base-D.ded;return p>0?{p}:{na:true};
+  }
+  const dd=m.dd,b=a.bat;let base,sum=0;
+  const lowB=b!=null&&dd.bB!=null&&b<dd.bB;
+  if(eTrig(a)||lowB){
+    base=num(c.E);
+    if(base!=null&&(a.back===true||a.back==='scr')&&c.bk!=null)base+=c.bk;
+    if(b!=null&&dd.bB!=null){
+      if(dd.e85!=null){if(b<=80)sum+=X(dd.e80);else if(b<=85)sum+=X(dd.e85)}  // 액파 배터리 차감 (16·17 시리즈)
+      else if(lowB&&!eTrig(a))sum+=NaN; // 깨끗한 폰인데 배터리가 등급 기준 미만이고 기준 없음 -> 매장 확인
+    }
+  }else{
+    let g=a.ext||'A';
+    if(b!=null&&dd.bBp!=null){if(b<dd.bBp)g='C';else if(b<90&&g=='A')g='B'}
+    base=g=='B'?num(c.B):g=='C'?(num(c.U)??num(c.E)):(num(c.A)??num(c.B));
+  }
+  if(base==null)return{na:true};
+  const H=histCnt(a.hist);let gN=H.g,uN=H.u;
+  if(gN>=3){uN+=1;gN=0}                // 정품 3건 이상 = 사설 1건으로 차감
+  if(uN)sum+=uN*X(dd.u);if(gN)sum+=gN*X(dd.g);
+  const dp=a.disp||[];
+  if(dp.some(k=>k!='ghost'))sum+=X(dd.lcd);else if(dp.includes('ghost'))sum+=X(dd.ghost);
+  (a.func||[]).forEach(k=>sum+=X(dd[k]));
+  const cm=a.cam||[];
+  if(cm.includes('shake')||cm.includes('spot'))sum+=X(dd.cam);
+  else if(cm.includes('glass'))sum+=dd.camglass?X(dd.cam/2):NaN;
+  if(cm.includes('color'))sum+=X(dd.camcolor);
+  if(isNaN(sum))return{na:true,shop:true};
+  const p=base-sum-D.ded;return p>0?{p}:{na:true};
+}
+function seq(){ /* 단계별 가격 변화 */
+  const out=[],a={};let prev=calc({});
+  const add=(k,label)=>{a[k]=S.ans[k];const now=calc(a);out.push({label,now,prev});prev=now};
+  const A=S.ans,ap=isApple(),L=(o,ks)=>ks.map(k=>o[k][0]).join('·');
+  if('power' in A)add('power',A.power?'전원·계정 정상':'전원 불량 또는 잠금');
+  if('crack' in A)add('crack',A.crack===true?'액정 깨짐':A.crack==='scr'?'액정 미세기스':ap?'액정 깨짐·기스 없음':'액정 깨짐 없음');
+  if('disp' in A)add('disp',A.disp.length?'화면 '+L(DISP,A.disp):'화면 표시 정상');
+  if('back' in A)add('back',A.back===true?'뒤판 깨짐':A.back==='scr'?'뒤판 미세기스':'뒤판 정상');
+  if('hist' in A){const H=histCnt(A.hist);add('hist',!H.g&&!H.u?'수리이력 없음':'수리이력: '+[H.u?'알 수 없는 부품 '+H.u+'건':'',H.g?'정품 부품 '+H.g+'건'+(H.g>=3?' (사설 1건으로 계산)':''):''].filter(Boolean).join(', '))}
+  if('func' in A)add('func',A.func.length?'기능: '+L(FUNC,A.func):'기능 정상');
+  if('cam' in A)add('cam',A.cam.length?L(CAM,A.cam):'카메라 정상');
+  if('bat' in A)add('bat','배터리 성능 '+A.bat+'%');
+  if('ext' in A)add('ext',(ap?EXT_APPLE:EXT)[A.ext][0]);
+  return out;
+}
+
+/* ---------- 그림: 기종 모양 + 손상 표시 ---------- */
+function phone(shape,o={}){
+  const fold=shape=='fold',W=fold?300:190,H=fold?380:380,x=(320-W)/2,y=10,r=fold?22:30;
+  const sx=x+8,sy=y+(shape=='home'||shape=='folder'?54:10),sw=W-16,sh=H-(shape=='home'||shape=='folder'?108:20);
+  let s=`<svg viewBox="0 0 320 400" role="img" aria-label="휴대폰 그림"><defs><linearGradient id="g${o.id||0}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4f8c"/><stop offset="1" stop-color="#0c1a33"/></linearGradient></defs>`;
+  s+=`<ellipse cx="160" cy="${y+H+4}" rx="${W*.42}" ry="7" fill="#000" opacity=".12"/>`;
+  s+=`<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${r}" fill="#1b1f27"/><rect x="${x+2}" y="${y+2}" width="${W-4}" height="${H-4}" rx="${r-2}" fill="none" stroke="#5a6272" stroke-width="2"/>`;
+  if(o.back){
+    s+=`<rect x="${x+6}" y="${y+6}" width="${W-12}" height="${H-12}" rx="${r-6}" fill="#3a4150"/><rect x="${x+16}" y="${y+16}" width="64" height="64" rx="16" fill="#262b35"/><circle cx="${x+36}" cy="${y+36}" r="12" fill="#0d0f14" stroke="#6b7385" stroke-width="3"/><circle cx="${x+60}" cy="${y+60}" r="12" fill="#0d0f14" stroke="#6b7385" stroke-width="3"/>`;
+    const cm=o.cam||{};
+    if(cm.spot)s+=`<g class="dmg"><circle cx="${x+33}" cy="${y+33}" r="5" fill="#b08a5a" opacity=".9"/><circle cx="${x+39}" cy="${y+38}" r="2.5" fill="#b08a5a"/><circle cx="${x+62}" cy="${y+57}" r="4" fill="#b08a5a" opacity=".85"/><circle cx="${x+48}" cy="${y+48}" r="34" fill="none" stroke="#C62828" stroke-width="3" stroke-dasharray="6 5"/></g>`;
+    if(cm.shake)s+=`<g class="dmg" fill="none" stroke="#C62828" stroke-width="4" stroke-linecap="round"><path d="M${x+92} ${y+26} q10 22 0 44"/><path d="M${x+104} ${y+18} q16 30 0 60"/><path d="M${x+4} ${y+26} q-10 22 0 44" opacity=".0"/></g>`;
+    if(cm.glass)s+=crack(x+60,y+60,40,'#e8edf5',(o.id||0)+40);
+    if(cm.color)s+=`<g class="dmg"><circle cx="${x+36}" cy="${y+36}" r="9" fill="#3d7bff" opacity=".75"/><circle cx="${x+60}" cy="${y+60}" r="9" fill="#ff9a3d" opacity=".7"/></g>`;
+    if(o.bscr)s+=`<g class="dmg" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round">${scr(x+14,y+96,W-28,H-130,9)}</g>`;
+    if(o.crack)s+=crack(x+W*.55,y+H*.55,W*.5,'#e8edf5',o.id);
+  }else{
+    s+=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${shape=='home'||shape=='folder'?4:r-8}" fill="url(#g${o.id||0})"/>`;
+    s+=`<path d="M${sx+sw*.15} ${sy+4} L${sx+sw*.55} ${sy+4} L${sx+sw*.1} ${sy+sh*.5} Z" fill="#fff" opacity=".06"/>`;
+    if(shape=='island')s+=`<rect x="${160-26}" y="${sy+10}" width="52" height="15" rx="7.5" fill="#000"/>`;
+    if(shape=='notch')s+=`<path d="M${160-42} ${sy} h84 v8 a12 12 0 0 1 -12 12 h-60 a12 12 0 0 1 -12 -12 z" fill="#1b1f27"/>`;
+    if(shape=='punch'||shape=='flip')s+=`<circle cx="160" cy="${sy+16}" r="6" fill="#000"/>`;
+    if(shape=='home'||shape=='folder')s+=`<circle cx="160" cy="${y+H-27}" r="17" fill="none" stroke="#5a6272" stroke-width="3"/><rect x="${160-22}" y="${y+24}" width="44" height="6" rx="3" fill="#30353f"/>`;
+    if(fold)s+=`<line x1="160" y1="${sy}" x2="160" y2="${sy+sh}" stroke="#fff" stroke-opacity=".12" stroke-width="3"/><circle cx="${sx+sw*.75}" cy="${sy+16}" r="5" fill="#000"/>`;
+    if(shape=='flip')s+=`<line x1="${sx}" y1="${sy+sh/2}" x2="${sx+sw}" y2="${sy+sh/2}" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>`;
+    const g=o.dmg||{};
+    if(g.ghost)s+=`<g class="dmg" opacity=".22" fill="#cfe0ff">${[0,1,2].map(i=>[0,1,2,3,4,5,6].map(j=>`<rect x="${sx+14+j*(sw-28)/7}" y="${sy+sh*.68+i*24}" width="${(sw-28)/7-5}" height="18" rx="4"/>`).join('')).join('')}</g>`;
+    if(g.stain)s+=`<g class="dmg"><ellipse cx="${sx+sw*.66}" cy="${sy+sh*.3}" rx="${sw*.2}" ry="${sw*.15}" fill="#000" opacity=".55"/><ellipse cx="${sx+sw*.6}" cy="${sy+sh*.34}" rx="${sw*.12}" ry="${sw*.09}" fill="#3a2a5a" opacity=".7"/></g>`;
+    if(g.line)s+=`<g class="dmg"><rect x="${sx+sw*.62}" y="${sy}" width="4" height="${sh}" fill="#3dff8a"/><rect x="${sx+sw*.3}" y="${sy}" width="2" height="${sh}" fill="#ff3df0" opacity=".8"/></g>`;
+    if(g.dot)s+=`<g class="dmg">${[[.25,.2,'#fff'],[.7,.45,'#ff4a4a'],[.4,.6,'#000'],[.55,.25,'#fff'],[.3,.8,'#4aff7a']].map(([a,b,f])=>`<circle cx="${sx+sw*a}" cy="${sy+sh*b}" r="3.5" fill="${f}"/>`).join('')}</g>`;
+    if(g.touch)s+=`<g class="dmg"><circle cx="${sx+sw*.5}" cy="${sy+sh*.55}" r="22" fill="#fff" opacity=".25"/><circle cx="${sx+sw*.5}" cy="${sy+sh*.55}" r="11" fill="#fff" opacity=".5"/><line x1="${sx+sw*.5-30}" y1="${sy+sh*.55-30}" x2="${sx+sw*.5+30}" y2="${sy+sh*.55+30}" stroke="#C62828" stroke-width="6" stroke-linecap="round"/></g>`;
+    if(g.scr)s+=`<g class="dmg" stroke="#fff" stroke-opacity="${g.scr>1?.75:.45}" stroke-width="1.5" stroke-linecap="round">${scr(sx,sy,sw,sh,g.scr>1?9:4)}</g>`;
+    if(g.crack)s+=crack(sx+sw*.3,sy+sh*.3,sw*.8,'#fff',o.id);
+  }
+  return s+'</svg>';
+}
+function crack(cx,cy,len,col,id){let s=`<g class="dmg" stroke="${col}" stroke-width="2" fill="none" stroke-linejoin="round">`,seed=7+(id||0);const R=()=>(seed=seed*16807%2147483647)/2147483647;for(let k=0;k<8;k++){let a=k/8*6.28+R()*.5,px=cx,py=cy,d=`M${cx} ${cy}`;for(let t=0;t<4;t++){a+=(R()-.5)*.7;const st=len*(.08+R()*.1);px+=Math.cos(a)*st;py+=Math.sin(a)*st;d+=` L${px.toFixed(1)} ${py.toFixed(1)}`}s+=`<path d="${d}"/>`}return s+`<circle cx="${cx}" cy="${cy}" r="5" fill="${col}" opacity=".5"/></g>`}
+function scr(sx,sy,sw,sh,n){let s='',seed=3;const R=()=>(seed=seed*16807%2147483647)/2147483647;for(let i=0;i<n;i++){const x=sx+12+R()*(sw-40),y=sy+20+R()*(sh-60),l=14+R()*30,a=R()*3.14;s+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+Math.cos(a)*l).toFixed(1)}" y2="${(y+Math.sin(a)*l).toFixed(1)}"/>`}return s}
+const IC={
+  face:'<rect x="22" y="22" width="76" height="76" rx="6" fill="none" stroke-dasharray="22 32" stroke-dashoffset="11"/><circle cx="48" cy="50" r="3" fill="currentColor"/><circle cx="72" cy="50" r="3" fill="currentColor"/><path d="M60 50v14h-4M46 74q14 10 28 0"/>',
+  chg:'<rect x="30" y="34" width="56" height="52" rx="8" fill="none"/><path d="M86 50h6v20h-6"/><path d="M62 42l-12 20h14l-10 18" stroke-width="5"/>',
+  btn:'<rect x="40" y="14" width="44" height="92" rx="10" fill="none"/><path d="M36 34v14M36 56v14M88 40v22" stroke-width="8"/>',
+  wifi:'<path d="M24 50q36-30 72 0M36 64q24-18 48 0M48 78q12-8 24 0"/><circle cx="60" cy="90" r="5" fill="currentColor"/>',
+  mic:'<rect x="48" y="20" width="24" height="46" rx="12" fill="none"/><path d="M36 56q0 24 24 24t24-24M60 80v16M46 98h28"/>',
+  esim:'<rect x="34" y="18" width="52" height="84" rx="8" fill="none"/><text x="60" y="68" text-anchor="middle" font-size="22" font-weight="900" fill="currentColor" stroke="none">e심</text><path d="M20 20l80 80" stroke="#C62828" stroke-width="5" opacity="0"/>',
+  ok:'<circle cx="60" cy="60" r="38" fill="none"/><path d="M42 60l12 12 24-26" stroke-width="7"/>'
+};
+function camPic(k){ /* 뒷면 카메라 확대 그림 */
+  const L=[[78,78,'광각'],[78,162,'일반'],[150,120,'망원']];
+  let s=`<svg viewBox="0 0 240 240" role="img" aria-label="뒷면 카메라 확대"><rect x="10" y="10" width="220" height="220" rx="44" fill="#3a4150"/><rect x="22" y="22" width="196" height="196" rx="36" fill="#262b35"/>`;
+  L.forEach(([x,y,t],i)=>{s+=`<circle cx="${x}" cy="${y}" r="34" fill="#0d0f14" stroke="#6b7385" stroke-width="5"/><circle cx="${x}" cy="${y}" r="16" fill="#1d2a44"/><circle cx="${x-8}" cy="${y-8}" r="5" fill="#fff" opacity=".35"/>`;});
+  s+=`<circle cx="188" cy="60" r="9" fill="#e8e2c8"/>`;
+  if(k=='spot')s+=`<g class="dmg"><circle cx="70" cy="84" r="9" fill="#b08a5a" opacity=".95"/><circle cx="86" cy="72" r="4" fill="#b08a5a"/><circle cx="156" cy="126" r="7" fill="#b08a5a" opacity=".9"/></g>`;
+  if(k=='shake')s+=`<g class="dmg" fill="none" stroke="#C62828" stroke-width="6" stroke-linecap="round"><path d="M120 150q10 12 0 24"/><path d="M134 140q16 22 0 44"/><circle cx="78" cy="162" r="40" stroke-dasharray="8 7" stroke-width="4"/></g>`;
+  if(k=='glass')s+=crack(150,120,70,'#e8edf5',50);
+  if(k=='color')s+=`<g class="dmg"><circle cx="78" cy="78" r="16" fill="#3d7bff" opacity=".85"/><circle cx="78" cy="162" r="16" fill="#ff9a3d" opacity=".8"/></g>`;
+  if(k=='ok')s+=`<g><circle cx="196" cy="196" r="26" fill="#1F5FBF"/><path d="M184 196l8 8 16-17" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  return s+'</svg>';
+}
+const icon=k=>`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--navy)">${IC[k]}</svg>`;
+const SETTINGS=`<svg viewBox="0 0 150 240" role="img" aria-label="설정 화면 예시: 부품 및 서비스 이력"><rect x="2" y="2" width="146" height="236" rx="18" fill="#1b1f27"/><rect x="8" y="10" width="134" height="220" rx="12" fill="#f2f2f7"/><text x="16" y="34" font-size="11" font-weight="700" fill="#111">정보</text><rect x="14" y="44" width="122" height="46" rx="8" fill="#fff"/><text x="20" y="60" font-size="8" fill="#555">이름</text><text x="20" y="78" font-size="8" fill="#555">모델명</text><text x="16" y="108" font-size="8.5" font-weight="700" fill="#C62828">부품 및 서비스 이력</text><rect x="14" y="114" width="122" height="62" rx="8" fill="#fff" stroke="#C62828" stroke-width="2"/><text x="20" y="130" font-size="8.5" fill="#111">디스플레이</text><text x="20" y="142" font-size="7.5" fill="#d97706">⚠ 알 수 없는 부품</text><line x1="20" y1="150" x2="130" y2="150" stroke="#ddd"/><text x="20" y="162" font-size="8.5" fill="#111">배터리</text><text x="20" y="172" font-size="7.5" fill="#1F5FBF">정품 Apple 부품</text><rect x="14" y="186" width="122" height="30" rx="8" fill="#fff"/><text x="20" y="205" font-size="8" fill="#555">법률 및 규제</text></svg>`;
+
+/* ---------- 화면 그리기 ---------- */
+function bench(){
+  const m=S.m,A=S.ans,sh=m?m.s:'island',k=cur();
+  const dmg={crack:A.crack===true};(A.disp||[]).forEach(d=>dmg[d]=1);
+  if(A.crack==='scr')dmg.scr=1;else if(A.ext)dmg.scr={A:0,B:1,C:2}[A.ext];
+  const cm={};(A.cam||[]).forEach(d=>cm[d]=1);
+  const backHit=A.back===true||A.back==='scr';
+  const frontHit=dmg.crack||dmg.scr||(A.disp||[]).length;
+  const showBack=k=='back'||k=='cam'||(S.step>flow().indexOf('back')&&(backHit||(A.cam||[]).length)&&!frontHit);
+  $('ph').innerHTML=phone(sh,{dmg,back:showBack,crack:A.back===true,bscr:A.back==='scr',cam:cm,id:1});
+  $('tag').textContent=m?m.n+(S.c!=null?' · '+m.caps[S.c].c:''):'기종을 선택해 주세요';
+  const r=m&&S.c!=null?calc(A):null,P=$('price');
+  if(!r){P.className='price na';P.textContent='—';$('plabel').textContent='예상 매입가'}
+  else if(r.stop){P.className='price na';P.textContent='매입이 어렵습니다';$('plabel').textContent='예상 매입가'}
+  else if(r.na){P.className='price na';P.textContent=r.shop?'매장 확인 후 안내':'검수 후 안내';$('plabel').textContent='예상 매입가'}
+  else{P.className='price';P.innerHTML=r.p+'<small>만원</small>';$('plabel').textContent=k=='result'?'최종 예상 매입가':'현재 예상가 (최대)'}
+  const F=flow();
+  $('steps').innerHTML=F.map((t,i)=>`<li class="${i==S.step?'on':i<S.step?'ok':''}">${i<S.step?'✓ ':''}${LABEL[t]}</li>`).join('');
+}
+function opt(key,val,title,sub,svg,multi){
+  const on=multi?(S.ans[key]||[]).includes(val):S.ans[key]===val;
+  return `<button type="button" data-k="${key}" data-v="${val}" ${multi?'data-multi="1"':''} aria-pressed="${on}">${svg}<b>${title}</b><span>${sub}</span></button>`;
+}
+function noneBtn(key,title,sub,svg){return `<button type="button" data-k="${key}" data-v="none" data-multi="1" aria-pressed="${!!S.ans[key]&&!S.ans[key].length}">${svg}<b>${title}</b><span>${sub}</span></button>`}
+function navBtns(ok){return `<div class="nav"><button type="button" id="back">이전</button><button type="button" class="go" id="next" ${ok?'':'disabled'}>다음</button></div>`}
+function render(){
+  const C=$('card'),m=S.m,A=S.ans,sh=m?m.s:'island',ap=isApple(),k=cur();let h='';
+  if(k=='model'){
+    h=`<h2>어떤 폰을 판매하시나요?</h2><p>제조사를 고르고 기종 이름을 검색하거나 목록에서 누르세요.</p>
+    <div class="seg"><button type="button" data-br="apple" aria-pressed="${S.br=='apple'}">아이폰</button><button type="button" data-br="sam" aria-pressed="${S.br=='sam'}">갤럭시</button></div>`;
+    if(S.br){
+      h+=`<input class="search" id="q" type="search" autocomplete="off" placeholder="${S.br=='apple'?'예: 16 프로, 15 pro max':'예: s24 울트라, 폴드6, A35'}" value="${esc(S.q||'')}">`;
+      h+=`<div id="lst">${listHTML()}</div>`;
+      if(m){h+=`<div class="fam">용량</div><div class="caps">${m.caps.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${S.c==i}">${esc(c.c)}</button>`).join('')}</div>`}
+    }
+    h+=`<div class="nav"><span></span><button type="button" class="go" id="next" ${m&&S.c!=null?'':'disabled'}>상태 체크 시작</button></div>`;
+  }else if(k=='power'){
+    h=`<h2>전원이 켜지고 계정 잠금이 없나요?</h2><p>분실·도난 신고, 사용 정지, iCloud·삼성 계정 잠금, 유심 잠금이 있으면 매입할 수 없습니다.</p><div class="opts">`+
+      opt('power',true,'네, 정상입니다','전원이 켜지고 초기화할 수 있음',phone(sh,{id:2}))+
+      opt('power',false,'아니요','전원 불량, 분실·잠금 등',`<svg viewBox="0 0 320 400">${phone(sh,{id:3}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}<circle cx="160" cy="200" r="70" fill="none" stroke="#C62828" stroke-width="16"/><line x1="112" y1="248" x2="208" y2="152" stroke="#C62828" stroke-width="16"/></svg>`)+`</div>`;
+    if(A.power===false)h+=`<div class="stop"><b>이 상태는 매입이 어렵습니다.</b><br>잠금 해제나 수리 가능 여부는 ${esc(D.phone)}로 문의해 주세요.</div>`;
+    h+=navBtns('power' in A&&A.power);
+  }else if(k=='crack'){
+    if(ap){
+      h=`<h2>액정 유리 상태는 어떤가요?</h2><p>밝은 곳에서 화면을 비스듬히 비춰 보세요. 아이폰은 작은 잔기스가 있어도 '기스' 가격으로 매입됩니다.</p><div class="opts">`+
+        opt('crack',false,'깨짐·기스 없음','유리가 깨끗함',phone(sh,{id:4}))+opt('crack','scr','미세기스 있음','비춰 보면 잔기스가 보임',phone(sh,{dmg:{scr:1},id:30}))+opt('crack',true,'깨짐 있음','금, 파손, 들뜸',phone(sh,{dmg:{crack:1},id:5}))+`</div>`+navBtns('crack' in A);
+    }else{
+      h=`<h2>액정이 깨졌나요?</h2><p>유리에 금이 가거나 깨진 곳이 하나라도 있으면 '깨짐 있음'을 고르세요.</p><div class="opts">`+
+        opt('crack',false,'깨짐 없음','유리에 금이 없음',phone(sh,{id:4}))+opt('crack',true,'깨짐 있음','금, 파손, 들뜸',phone(sh,{dmg:{crack:1},id:5}))+`</div>`+navBtns('crack' in A);
+    }
+  }else if(k=='disp'){
+    const ks=Object.keys(DISP).filter(d=>ap||d!='touch');
+    h=`<h2>화면에 이런 증상이 있나요?</h2><p>흰 화면과 검은 화면을 띄워 확인해 보세요. 해당하는 것을 모두 고르세요.</p><div class="opts">`+
+      ks.map((d,i)=>opt('disp',d,DISP[d][0],DISP[d][1],phone(sh,{dmg:{[d]:1},id:6+i}),true)).join('')+
+      noneBtn('disp','이상 없음','줄·점·잔상·멍이 없음',phone(sh,{id:11}))+`</div>`+navBtns('disp' in A);
+  }else if(k=='back'){
+    if(ap){
+      h=`<h2>뒤판 유리 상태는 어떤가요?</h2><p>뒷면 유리를 비스듬히 비춰 보세요. 잔기스도 기스로 계산됩니다.</p><div class="opts">`+
+        opt('back',false,'뒤판 깨끗','금이나 기스 없음',phone(sh,{back:1,id:12}))+opt('back','scr','미세기스 있음','비춰 보면 잔기스가 보임',phone(sh,{back:1,bscr:1,id:31}))+opt('back',true,'뒤판 깨짐','금, 파손',phone(sh,{back:1,crack:1,id:13}))+`</div>`+navBtns('back' in A);
+    }else{
+      h=`<h2>뒤판이 깨졌나요?</h2><p>뒷면 유리에 금이 가거나 깨졌는지 확인해 주세요.</p><div class="opts">`+
+        opt('back',false,'뒤판 정상','금이나 깨짐 없음',phone(sh,{back:1,id:12}))+opt('back',true,'뒤판 깨짐','금, 파손',phone(sh,{back:1,crack:1,id:13}))+`</div>`+navBtns('back' in A);
+    }
+  }else if(k=='hist'){
+    const H=A.hist||{};
+    h=`<h2>수리한 적이 있나요?</h2><p>아이폰은 수리 이력에 따라 가격이 달라집니다. 아래 순서로 확인해 주세요.</p>
+    <div class="help">${SETTINGS}<div><b>설정 → 일반 → 정보</b><ol><li>아래로 내려 <b>부품 및 서비스 이력</b>을 찾으세요.</li><li>부품마다 <b>정품 Apple 부품</b> 또는 <b>알 수 없는 부품</b>이라고 나옵니다.</li><li>이 항목이 아예 없으면 수리한 적이 없는 폰입니다.</li></ol></div></div>`+
+      Object.entries(PARTS).map(([p,t])=>`<div class="hrow"><b>${t}</b><div class="tri">${Object.entries(HV).map(([v,l])=>`<button type="button" data-h="${p}" data-v="${v}" aria-pressed="${(H[p]||'n')==v}">${l}</button>`).join('')}</div></div>`).join('')+
+      `<button type="button" class="none" data-hn="1">수리한 적 없음 (모두 없음)</button>`;
+    const c=histCnt(H);if(c.g>=3)h+=`<p class="warn">정품 부품이 3건 이상이면 사설 수리 1건과 같이 계산됩니다.</p>`;
+    h+=navBtns(true);
+  }else if(k=='func'){
+    const ks=Object.keys(FUNC);
+    h=`<h2>안 되는 기능이 있나요?</h2><p>하나라도 안 되면 '기스' 가격에서 시작해 항목마다 차감됩니다. 해당하는 것을 모두 고르세요.</p><div class="opts">`+
+      ks.map(f=>opt('func',f,FUNC[f][0],FUNC[f][1],icon(f),true)).join('')+noneBtn('func','모두 정상','위 기능이 모두 잘 됨',icon('ok'))+`</div>`+navBtns('func' in A);
+  }else if(k=='cam'){
+    h=`<h2>뒷면 카메라는 괜찮나요?</h2><p>카메라 앱에서 광각(0.5배)·일반(1배)·망원(2배 이상)을 하나씩 눌러 흰 벽을 찍어 보세요.</p><div class="opts">`+
+      Object.keys(CAM).map(d=>opt('cam',d,CAM[d][0],CAM[d][1],camPic(d),true)).join('')+
+      noneBtn('cam','이상 없음','모든 카메라가 깨끗하게 찍힘',camPic('ok'))+`</div>`+navBtns('cam' in A);
+  }else if(k=='bat'){
+    h=`<h2>배터리 성능은 몇 %인가요?</h2><p><b>설정 → 배터리 → 배터리 성능 상태</b>의 '최대 용량' 숫자를 적어 주세요. 90% 아래로 내려가면 등급이 낮아집니다.</p>
+    <input class="search" id="bat" type="number" inputmode="numeric" min="1" max="100" placeholder="예: 87" value="${A.bat??''}" style="max-width:200px;font-size:22px;font-weight:700">`+navBtns(A.bat!=null);
+  }else if(k=='ext'){
+    const E=ap?EXT_APPLE:EXT;
+    h=`<h2>${ap?'옆 테두리 상태는 어떤가요?':'외관 상태는 어떤가요?'}</h2><p>${ap?'화면과 뒤판은 깨끗하다고 하셨어요. 마지막으로 옆면 금속 테두리를 봐 주세요.':'밝은 곳에서 화면과 테두리를 비스듬히 보며 고르세요.'}</p><div class="opts">`+
+      Object.entries(E).map(([e,[t,d]],i)=>opt('ext',e,t,d,phone(sh,{dmg:{scr:i},id:14+i}))).join('')+`</div>`+navBtns('ext' in A);
+  }else{
+    const r=calc(A),rows=seq();const start=calc({});
+    h=`<h2>${r&&r.p?'예상 매입가는 '+r.p+'만원입니다':'매장에서 확인 후 가격을 안내해 드립니다'}</h2><p>${esc(m.n)} · ${esc(m.caps[S.c].c)} · ${esc(D.date)} 기준</p><table><tbody>`+
+      `<tr><td>최상 상태 기준</td><td>${start&&start.p?start.p+'만원':'검수 후 안내'}</td></tr>`+
+      rows.map(x=>{const d=x.now&&x.prev&&x.now.p&&x.prev.p?x.now.p-x.prev.p:null;return `<tr><td>${esc(x.label)}</td><td class="${d<0?'minus':''}">${d==null?(x.now&&x.now.p?'':x.now&&x.now.shop?'매장 확인':'검수 후 안내'):d<0?d+'만원':'변동 없음'}</td></tr>`}).join('')+
+      `</tbody></table>${r&&r.shop?'<p class="warn">고르신 항목 중 이 기종의 차감 기준이 없는 것이 있어, 매장에서 직접 보고 안내해 드립니다.</p>':''}<a class="call" href="tel:${D.phone.replace(/-/g,'')}">매입 문의 ${esc(D.phone)}</a>
+      <p class="fine">실제 제품 상태 확인 후 최종 매입가가 확정됩니다. 예상가는 입력하신 상태를 기준으로 한 안내 금액입니다.</p>
+      <div class="nav"><button type="button" id="back">이전</button><button type="button" id="reset">처음부터 다시</button></div>`;
+  }
+  C.innerHTML=h;bench();
+}
+function listHTML(){
+  const m=S.m,q=norm(S.q||''),list=D.models.filter(x=>x.br==S.br&&(!q||x.key.includes(q)));
+  if(!list.length)return `<div class="empty">찾는 기종이 없습니다. ${esc(D.phone)}로 문의해 주세요.</div>`;
+  const fams=[...new Set(list.map(x=>x.f))];
+  return `<div class="list">`+fams.map(f=>`<div class="fam">${esc(f)}</div><div class="chips">${list.filter(x=>x.f==f).map(x=>`<button type="button" data-m="${x.i}" aria-pressed="${!!m&&m.i==x.i}">${esc(x.n)}</button>`).join('')}</div>`).join('')+`</div>`;
+}
+function skip(k){
+  const c=S.m&&S.m.caps[S.c];
+  if(k=='back')return !isApple()&&!(c&&c.bk!=null);
+  if(k=='bat')return !(S.m&&S.m.dd&&S.m.dd.bB!=null);
+  if(k=='ext')return eTrig(S.ans)||(isApple()&&S.ans.bat!=null&&S.m.dd.bBp!=null&&S.ans.bat<S.m.dd.bBp);
+  return false;
+}
+function go(d){
+  const F=flow();let s=S.step+d;
+  if(s==1&&d>0)S.ans={};
+  while(s>0&&s<F.length-1&&skip(F[s])){
+    if(F[s]=='back'&&d>0)S.ans.back=false;
+    if(F[s]=='ext')delete S.ans.ext;
+    s+=d;
+  }
+  S.step=Math.max(0,Math.min(F.length-1,s));
+  if(cur()=='hist'&&!S.ans.hist)S.ans.hist={screen:'n',battery:'n',camera:'n',etc:'n'};
+  render();
+  document.querySelector('section').scrollIntoView({block:'start',behavior:'smooth'});
+}
+$('card').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.br){S.br=b.dataset.br;S.m=null;S.c=null;S.q='';}
+  else if(b.dataset.m){S.m=D.models[+b.dataset.m];S.c=S.m.caps.length==1?0:null}
+  else if(b.dataset.c){S.c=+b.dataset.c}
+  else if(b.dataset.h){S.ans.hist={...(S.ans.hist||{}),[b.dataset.h]:b.dataset.v}}
+  else if(b.dataset.hn){S.ans.hist={screen:'n',battery:'n',camera:'n',etc:'n'}}
+  else if(b.dataset.k){const k=b.dataset.k,v=b.dataset.v;
+    if(b.dataset.multi){if(v=='none')S.ans[k]=[];else{const a=(S.ans[k]||[]).filter(x=>x!==v);if(a.length==(S.ans[k]||[]).length)a.push(v);S.ans[k]=a}}
+    else S.ans[k]=v==='true'?true:v==='false'?false:v;
+    if(k=='power'&&v==='false')S.ans={power:false}}
+  else if(b.id=='next'){go(1);return}
+  else if(b.id=='back'){go(-1);return}
+  else if(b.id=='reset'){S.step=0;S.ans={};S.m=null;S.c=null;S.q='';render();return}
+  render();
+});
+$('card').addEventListener('input',e=>{
+  if(e.target.id=='q'){S.q=e.target.value;const l=$('lst');if(l)l.innerHTML=listHTML()}
+  if(e.target.id=='bat'){const v=parseInt(e.target.value,10);if(v>=1&&v<=100)S.ans.bat=v;else delete S.ans.bat;$('next').disabled=S.ans.bat==null;bench()}
+});
+$('basis').textContent=D.date+' 기준 · 기종을 고르고 상태를 체크하면 예상가가 바로 나옵니다.';
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# 매일 네이버 블로그 새 글을 확인해서 홈페이지 "수리 사례"를 바꾼다
+name: 블로그 수리 사례 갱신
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 매일 아침 6시 (한국 시간)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/fetch_blog.py . 6
+      - name: 바뀐 게 있으면 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A blog index.html
+          git diff --cached --quiet || (git commit -m "블로그 수리 사례 갱신" && git push)
