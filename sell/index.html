@@ -128,13 +128,13 @@ function eTrig(a){
   const H=histCnt(a.hist);
   return a.crack===true||a.crack==='scr'||dp||a.back===true||a.back==='scr'||H.g+H.u>0||(a.func||[]).length>0||(a.cam||[]).length>0;
 }
-function calc(a){
+function calc(a,F){ /* F: 처음부터 액파 기준으로 계산 (결과 표 보여주기용) */
   const m=S.m,c=m&&m.caps[S.c];if(!c)return null;
   if(a.power===false)return{stop:true};
   if(m.br!='apple'){
     let base;
     if(a.back===true&&c.bk!=null)base=num(c.E)!=null?c.E+c.bk:null;
-    else if(eTrig(a))base=num(c.E);
+    else if(F||eTrig(a))base=num(c.E);
     else if(a.ext==='B')base=num(c.B);
     else if(a.ext==='C')base=num(c.E);
     else base=num(c.A)??num(c.B);
@@ -143,12 +143,13 @@ function calc(a){
   }
   const dd=m.dd,b=a.bat;let base,sum=0;
   const lowB=b!=null&&dd.bB!=null&&b<dd.bB;
-  if(eTrig(a)||lowB){
+  const T=F||eTrig(a);
+  if(T||lowB){
     base=num(c.E);
     if(base!=null&&(a.back===true||a.back==='scr')&&c.bk!=null)base+=c.bk;
     if(b!=null&&dd.bB!=null){
       if(dd.e85!=null){if(b<=80)sum+=X(dd.e80);else if(b<=85)sum+=X(dd.e85)}  // 액파 배터리 차감 (16·17 시리즈)
-      else if(lowB&&!eTrig(a))sum+=NaN; // 깨끗한 폰인데 배터리가 등급 기준 미만이고 기준 없음 -> 매장 확인
+      else if(lowB&&!T)sum+=NaN; // 깨끗한 폰인데 배터리가 등급 기준 미만이고 기준 없음 -> 매장 확인
     }
   }else{
     let g=a.ext||'A';
@@ -169,9 +170,14 @@ function calc(a){
   if(isNaN(sum))return{na:true,shop:true};
   const p=base-sum-D.ded;return p>0?{p}:{na:true};
 }
+function useE(){ /* 최종 가격이 액파 기준인지 */
+  const A=S.ans,m=S.m;if(!m)return false;
+  const lowB=m.dd&&A.bat!=null&&m.dd.bB!=null&&A.bat<m.dd.bB;
+  return eTrig(A)||!!lowB;
+}
 function seq(){ /* 단계별 가격 변화 */
-  const out=[],a={};let prev=calc({});
-  const add=(k,label)=>{a[k]=S.ans[k];const now=calc(a);out.push({label,now,prev});prev=now};
+  const F=useE(),out=[],a={};let prev=calc({},F);
+  const add=(k,label)=>{a[k]=S.ans[k];const now=calc(a,F);out.push({label,now,prev});prev=now};
   const A=S.ans,ap=isApple(),L=(o,ks)=>ks.map(k=>o[k][0]).join('·');
   if('power' in A)add('power',A.power?'전원·계정 정상':'전원 불량 또는 잠금');
   if('crack' in A)add('crack',A.crack===true?'액정 깨짐':A.crack==='scr'?'액정 미세기스':ap?'액정 깨짐·기스 없음':'액정 깨짐 없음');
@@ -179,12 +185,7 @@ function seq(){ /* 단계별 가격 변화 */
   if('back' in A)add('back',A.back===true?'뒤판 깨짐':A.back==='scr'?'뒤판 미세기스':'뒤판 정상');
   if('hist' in A){const H=histCnt(A.hist);
     if(!H.g&&!H.u)add('hist','수리이력 없음');
-    else{const p0=prev;add('hist','');const r=out.pop();
-      let g=H.g,u=H.u;if(g>=3){u++;g=0}const pd=u*X(S.m.dd.u)+g*X(S.m.dd.g);
-      const lbl=[H.u?'알 수 없는 부품 '+H.u+'건':'',H.g?'정품 부품 '+H.g+'건'+(H.g>=3?' (사설 1건으로 계산)':''):''].filter(Boolean).join(', ');
-      if(r.now&&r.now.p!=null&&!isNaN(pd)){const mid={p:r.now.p+pd};
-        out.push({label:'수리 이력 있음 → 액파 가격 기준',now:mid,prev:p0});out.push({label:'부품 교체 차감: '+lbl,now:r.now,prev:mid});}
-      else out.push({label:'수리이력: '+lbl,now:r.now,prev:p0});}}
+    else add('hist','수리이력: '+[H.u?'알 수 없는 부품 '+H.u+'건':'',H.g?'정품 부품 '+H.g+'건'+(H.g>=3?' (사설 1건으로 계산)':''):''].filter(Boolean).join(', '));}
   if('func' in A)add('func',A.func.length?'기능: '+L(FUNC,A.func):'기능 정상');
   if('cam' in A)add('cam',A.cam.length?L(CAM,A.cam):'카메라 정상');
   if('bat' in A)add('bat','배터리 성능 '+A.bat+'%');
@@ -341,9 +342,9 @@ function render(){
     h=`<h2>${ap?'옆 테두리 상태는 어떤가요?':'외관 상태는 어떤가요?'}</h2><p>${ap?'화면과 뒤판은 깨끗하다고 하셨어요. 마지막으로 옆면 금속 테두리를 봐 주세요.':'밝은 곳에서 화면과 테두리를 비스듬히 보며 고르세요.'}</p><div class="opts">`+
       Object.entries(E).map(([e,[t,d]],i)=>opt('ext',e,t,d,phone(sh,{dmg:{scr:i},id:14+i}))).join('')+`</div>`+navBtns('ext' in A);
   }else{
-    const r=calc(A),rows=seq();const start=calc({});
+    const r=calc(A),rows=seq(),F=useE();const start=calc({},F);
     h=`<h2>${r&&r.p?'예상 매입가는 '+r.p+'만원입니다':'매장에서 확인 후 가격을 안내해 드립니다'}</h2><p>${esc(m.n)} · ${esc(m.caps[S.c].c)} · ${esc(D.date)} 기준</p><table><tbody>`+
-      `<tr><td>최상 상태 기준</td><td>${start&&start.p?start.p+'만원':'검수 후 안내'}</td></tr>`+
+      `<tr><td>${F?'액파 기준가 (수리 이력·파손·기능 이상이 있는 폰)':'최상 상태 기준'}</td><td>${start&&start.p?start.p+'만원':'검수 후 안내'}</td></tr>`+
       rows.map(x=>{const d=x.now&&x.prev&&x.now.p&&x.prev.p?x.now.p-x.prev.p:null;return `<tr><td>${esc(x.label)}</td><td class="${d<0?'minus':''}">${d==null?(x.now&&x.now.p?'':x.now&&x.now.shop?'매장 확인':'검수 후 안내'):d<0?d+'만원':'변동 없음'}</td></tr>`}).join('')+
       `</tbody></table>${r&&r.shop?'<p class="warn">고르신 항목 중 이 기종의 차감 기준이 없는 것이 있어, 매장에서 직접 보고 안내해 드립니다.</p>':''}<a class="call" href="tel:${D.phone.replace(/-/g,'')}">매입 문의 ${esc(D.phone)}</a>
       <p class="fine">실제 제품 상태 확인 후 최종 매입가가 확정됩니다. 예상가는 입력하신 상태를 기준으로 한 안내 금액입니다.</p>
