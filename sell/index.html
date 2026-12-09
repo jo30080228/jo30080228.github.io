@@ -182,7 +182,7 @@ function seq(){ /* 단계별 가격 변화 */
   if('power' in A)add('power',A.power?'전원·계정 정상':'전원 불량 또는 잠금');
   if('crack' in A)add('crack',A.crack===true?'액정 깨짐':A.crack==='scr'?'액정 미세기스':ap?'액정 깨짐·기스 없음':'액정 깨짐 없음');
   if('disp' in A)add('disp',A.disp.length?'화면 '+L(DISP,A.disp):'화면 표시 정상');
-  if('back' in A)add('back',A.back===true?'뒤판 깨짐':A.back==='scr'?'뒤판 미세기스':'뒤판 정상');
+  if('back' in A&&(ap||S.m.caps[S.c].bk!=null))add('back',A.back===true?'뒤판 깨짐':A.back==='scr'?'뒤판 미세기스':'뒤판 정상');
   if('hist' in A){const H=histCnt(A.hist);
     if(!H.g&&!H.u)add('hist','수리이력 없음');
     else add('hist','수리이력: '+[H.u?'알 수 없는 부품 '+H.u+'건':'',H.g?'정품 부품 '+H.g+'건'+(H.g>=3?' (사설 1건으로 계산)':''):''].filter(Boolean).join(', '));}
