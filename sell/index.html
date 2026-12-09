@@ -72,7 +72,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .nav .go:disabled{opacity:.4;cursor:default}
 .empty{color:var(--sub);padding:12px 0}
 table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px}
-td{padding:9px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+td{padding:9px 4px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:500}tr.hit td:first-child{font-weight:600}td:last-child{text-align:right;white-space:nowrap;font-weight:700}
 .minus{color:var(--blue)}
 .call{display:block;text-align:center;background:var(--red);color:#fff;border-radius:16px;padding:14px;font-size:20px;font-weight:900;text-decoration:none;margin-top:8px}
 .fine{font-size:13px;color:var(--sub);margin-top:12px}
@@ -345,7 +345,7 @@ function render(){
     const r=calc(A),rows=seq(),F=useE();const start=calc({},F);
     h=`<h2>${r&&r.p?'예상 매입가는 '+r.p+'만원입니다':'매장에서 확인 후 가격을 안내해 드립니다'}</h2><p>${esc(m.n)} · ${esc(m.caps[S.c].c)} · ${esc(D.date)} 기준</p><table><tbody>`+
       `<tr><td>${F?'액파 기준가 (수리 이력·파손·기능 이상이 있는 폰)':'최상 상태 기준'}</td><td>${start&&start.p?start.p+'만원':'검수 후 안내'}</td></tr>`+
-      rows.map(x=>{const d=x.now&&x.prev&&x.now.p&&x.prev.p?x.now.p-x.prev.p:null;return `<tr><td>${esc(x.label)}</td><td class="${d<0?'minus':''}">${d==null?(x.now&&x.now.p?'':x.now&&x.now.shop?'매장 확인':'검수 후 안내'):d<0?d+'만원':'변동 없음'}</td></tr>`}).join('')+
+      rows.map(x=>{const d=x.now&&x.prev&&x.now.p&&x.prev.p?x.now.p-x.prev.p:null;return `<tr${d<0?' class="hit"':''}><td>${esc(x.label)}</td><td class="${d<0?'minus':''}">${d==null?(x.now&&x.now.p?'':x.now&&x.now.shop?'매장 확인':'검수 후 안내'):d<0?d+'만원':'변동 없음'}</td></tr>`}).join('')+
       `</tbody></table>${r&&r.shop?'<p class="warn">고르신 항목 중 이 기종의 차감 기준이 없는 것이 있어, 매장에서 직접 보고 안내해 드립니다.</p>':''}<a class="call" href="tel:${D.phone.replace(/-/g,'')}">매입 문의 ${esc(D.phone)}</a>
       <p class="fine">실제 제품 상태 확인 후 최종 매입가가 확정됩니다. 예상가는 입력하신 상태를 기준으로 한 안내 금액입니다.</p>
       <div class="nav"><button type="button" id="back">이전</button><button type="button" id="reset">처음부터 다시</button></div>`;
