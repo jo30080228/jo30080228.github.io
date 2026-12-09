@@ -104,19 +104,21 @@ D.models.forEach((m,i)=>{m.i=i;m.key=norm(m.n+' '+m.k+(m.br=='apple'?'':' galaxy
 const S={br:null,m:null,c:null,step:0,ans:{}};
 const LABEL={model:'기종',power:'전원·잠금',crack:'액정',disp:'화면',back:'뒤판',hist:'수리이력',func:'기능',cam:'카메라',bat:'배터리',ext:'외관',result:'결과'};
 const FLOW_APPLE=['model','power','crack','disp','back','hist','func','cam','bat','ext','result'];
-const FLOW_SAM=['model','power','crack','disp','back','ext','result'];
+const FLOW_SAM=['model','power','crack','disp','back','func','ext','result'];
 const flow=()=>S.br=='apple'?FLOW_APPLE:FLOW_SAM;
 const cur=()=>flow()[S.step];
 const num=x=>x==null||x===0?null:x;
 const isApple=()=>!!S.m&&S.m.br=='apple';
 
 /* ---------- 항목 ---------- */
-const DISP={line:['줄','세로나 가로로 선이 생김'],dot:['점','밝은 점·검은 점·불량 화소'],ghost:['잔상','이전 화면이 흐릿하게 남음'],stain:['멍','얼룩·번짐·검은 멍'],touch:['터치 불량','눌러도 반응이 없거나 저절로 눌림']};
+const DISP={off:['화면 안 나옴','화면이 까맣거나 아예 보이지 않음'],line:['줄','세로나 가로로 선이 생김'],dot:['점','밝은 점·검은 점·불량 화소'],ghost:['잔상','이전 화면이 흐릿하게 남음'],stain:['멍','얼룩·번짐·검은 멍'],touch:['터치 불량','눌러도 반응이 없거나 저절로 눌림']};
 const EXT={A:['외관 깨끗','기스가 거의 보이지 않음'],B:['생활기스','가까이 보면 잔기스가 있음'],C:['기스 많음·찍힘','눈에 띄는 기스나 모서리 찍힘']};
 const EXT_APPLE={A:['테두리 깨끗','옆면 금속에 기스가 거의 없음'],B:['테두리 생활기스','가까이 보면 잔기스가 있음'],C:['테두리 찍힘·벗겨짐','눈에 띄는 찍힘이나 도색 벗겨짐']};
 const PARTS={screen:'디스플레이 (화면)',battery:'배터리',camera:'카메라',etc:'그 외 부품'};
 const HV={n:'없음',g:'정품 부품',u:'알 수 없는 부품'};
 const FUNC={face:['Face ID·Touch ID','얼굴·지문 인식이 안 됨'],chg:['충전','충전이 안 되거나 자주 끊김'],btn:['버튼','전원·음량·무음 버튼이 안 눌림'],wifi:['와이파이·나침반','와이파이가 안 잡히거나 나침반 이상'],mic:['통화·녹음','상대가 내 목소리를 못 듣거나 녹음 소리 없음'],esim:['해외판 (e심 전용)','미국 등 해외에서 산, 유심 칸이 없는 폰']};
+const FUNC_S={face:['지문·얼굴 인식','지문이나 얼굴 인식이 안 됨'],chg:FUNC.chg,btn:['버튼','전원·음량 버튼이 안 눌림'],wifi:['와이파이','와이파이가 안 잡히거나 자주 끊김'],mic:FUNC.mic,cam:['카메라','카메라가 안 켜지거나 초점·사진 이상']};
+const fnList=()=>isApple()?FUNC:FUNC_S;
 const CAM={shake:['카메라 떨림','초점이 안 잡히고 화면이 떨리거나 소리가 남'],spot:['렌즈 속 멍·얼룩','광각·일반·망원 중 하나라도 사진에 얼룩'],glass:['카메라 유리 깨짐','뒷면 카메라 렌즈 유리에 금이 감'],color:['사진 색 이상','사진이 변색되거나 앞카메라가 푸르게 나옴']};
 
 /* ---------- 가격 계산: 답하지 않은 항목은 가장 좋은 상태로 가정 ---------- */
@@ -124,7 +126,7 @@ const X=v=>v==null?NaN:Math.ceil(v+1-1e-9);  // 홈페이지 차감 = 올림(원
 function histCnt(h){let g=0,u=0;if(h)for(const k in h){if(h[k]=='g')g++;else if(h[k]=='u')u++}return{g,u}}
 function eTrig(a){
   const dp=(a.disp||[]).length>0;
-  if(!isApple())return a.crack===true||dp||a.back===true;
+  if(!isApple())return a.crack===true||a.crack==='scr'||dp||a.back===true||(a.func||[]).length>0;
   const H=histCnt(a.hist);
   return a.crack===true||a.crack==='scr'||dp||a.back===true||a.back==='scr'||H.g+H.u>0||(a.func||[]).length>0||(a.cam||[]).length>0;
 }
@@ -186,7 +188,7 @@ function seq(){ /* 단계별 가격 변화 */
   if('hist' in A){const H=histCnt(A.hist);
     if(!H.g&&!H.u)add('hist','수리이력 없음');
     else add('hist','수리이력: '+[H.u?'알 수 없는 부품 '+H.u+'건':'',H.g?'정품 부품 '+H.g+'건'+(H.g>=3?' (사설 1건으로 계산)':''):''].filter(Boolean).join(', '));}
-  if('func' in A)add('func',A.func.length?'기능: '+L(FUNC,A.func):'기능 정상');
+  if('func' in A)add('func',A.func.length?'기능: '+L(fnList(),A.func):'기능 정상');
   if('cam' in A)add('cam',A.cam.length?L(CAM,A.cam):'카메라 정상');
   if('bat' in A)add('bat','배터리 성능 '+A.bat+'%');
   if('ext' in A)add('ext',(ap?EXT_APPLE:EXT)[A.ext][0]);
@@ -219,6 +221,7 @@ function phone(shape,o={}){
     if(fold)s+=`<line x1="160" y1="${sy}" x2="160" y2="${sy+sh}" stroke="#fff" stroke-opacity=".12" stroke-width="3"/><circle cx="${sx+sw*.75}" cy="${sy+16}" r="5" fill="#000"/>`;
     if(shape=='flip')s+=`<line x1="${sx}" y1="${sy+sh/2}" x2="${sx+sw}" y2="${sy+sh/2}" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>`;
     const g=o.dmg||{};
+    if(g.off)s+=`<rect class="dmg" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${shape=='home'||shape=='folder'?4:r-8}" fill="#000"/>`;
     if(g.ghost)s+=`<g class="dmg" opacity=".22" fill="#cfe0ff">${[0,1,2].map(i=>[0,1,2,3,4,5,6].map(j=>`<rect x="${sx+14+j*(sw-28)/7}" y="${sy+sh*.68+i*24}" width="${(sw-28)/7-5}" height="18" rx="4"/>`).join('')).join('')}</g>`;
     if(g.stain)s+=`<g class="dmg"><ellipse cx="${sx+sw*.66}" cy="${sy+sh*.3}" rx="${sw*.2}" ry="${sw*.15}" fill="#000" opacity=".55"/><ellipse cx="${sx+sw*.6}" cy="${sy+sh*.34}" rx="${sw*.12}" ry="${sw*.09}" fill="#3a2a5a" opacity=".7"/></g>`;
     if(g.line)s+=`<g class="dmg"><rect x="${sx+sw*.62}" y="${sy}" width="4" height="${sh}" fill="#3dff8a"/><rect x="${sx+sw*.3}" y="${sy}" width="2" height="${sh}" fill="#ff3df0" opacity=".8"/></g>`;
@@ -237,6 +240,7 @@ const IC={
   btn:'<rect x="40" y="14" width="44" height="92" rx="10" fill="none"/><path d="M36 34v14M36 56v14M88 40v22" stroke-width="8"/>',
   wifi:'<path d="M24 50q36-30 72 0M36 64q24-18 48 0M48 78q12-8 24 0"/><circle cx="60" cy="90" r="5" fill="currentColor"/>',
   mic:'<rect x="48" y="20" width="24" height="46" rx="12" fill="none"/><path d="M36 56q0 24 24 24t24-24M60 80v16M46 98h28"/>',
+  cam:'<rect x="18" y="36" width="84" height="58" rx="10" fill="none"/><path d="M44 36l6-10h20l6 10"/><circle cx="60" cy="65" r="16" fill="none"/>',
   esim:'<rect x="34" y="18" width="52" height="84" rx="8" fill="none"/><text x="60" y="68" text-anchor="middle" font-size="22" font-weight="900" fill="currentColor" stroke="none">e심</text><path d="M20 20l80 80" stroke="#C62828" stroke-width="5" opacity="0"/>',
   ok:'<circle cx="60" cy="60" r="38" fill="none"/><path d="M42 60l12 12 24-26" stroke-width="7"/>'
 };
@@ -302,11 +306,11 @@ function render(){
       h=`<h2>액정 유리 상태는 어떤가요?</h2><p>밝은 곳에서 화면을 비스듬히 비춰 보세요. 아이폰은 작은 잔기스가 있어도 '기스' 가격으로 매입됩니다.</p><div class="opts">`+
         opt('crack',false,'깨짐·기스 없음','유리가 깨끗함',phone(sh,{id:4}))+opt('crack','scr','미세기스 있음','비춰 보면 잔기스가 보임',phone(sh,{dmg:{scr:1},id:30}))+opt('crack',true,'깨짐 있음','금, 파손, 들뜸',phone(sh,{dmg:{crack:1},id:5}))+`</div>`+navBtns('crack' in A);
     }else{
-      h=`<h2>액정이 깨졌나요?</h2><p>유리에 금이 가거나 깨진 곳이 하나라도 있으면 '깨짐 있음'을 고르세요.</p><div class="opts">`+
-        opt('crack',false,'깨짐 없음','유리에 금이 없음',phone(sh,{id:4}))+opt('crack',true,'깨짐 있음','금, 파손, 들뜸',phone(sh,{dmg:{crack:1},id:5}))+`</div>`+navBtns('crack' in A);
+      h=`<h2>액정 유리 상태는 어떤가요?</h2><p>밝은 곳에서 화면을 비스듬히 비춰 보세요. 기스가 있거나 깨졌으면 액파 가격으로 매입됩니다.</p><div class="opts">`+
+        opt('crack',false,'깨짐·기스 없음','유리가 깨끗함',phone(sh,{id:4}))+opt('crack','scr','기스 있음','비춰 보면 기스가 보임',phone(sh,{dmg:{scr:2},id:30}))+opt('crack',true,'깨짐 있음','금, 파손, 들뜸',phone(sh,{dmg:{crack:1},id:5}))+`</div>`+navBtns('crack' in A);
     }
   }else if(k=='disp'){
-    const ks=Object.keys(DISP).filter(d=>ap||d!='touch');
+    const ks=Object.keys(DISP);
     h=`<h2>화면에 이런 증상이 있나요?</h2><p>흰 화면과 검은 화면을 띄워 확인해 보세요. 해당하는 것을 모두 고르세요.</p><div class="opts">`+
       ks.map((d,i)=>opt('disp',d,DISP[d][0],DISP[d][1],phone(sh,{dmg:{[d]:1},id:6+i}),true)).join('')+
       noneBtn('disp','이상 없음','줄·점·잔상·멍이 없음',phone(sh,{id:11}))+`</div>`+navBtns('disp' in A);
@@ -327,9 +331,9 @@ function render(){
     const c=histCnt(H);if(c.g>=3)h+=`<p class="warn">정품 부품이 3건 이상이면 사설 수리 1건과 같이 계산됩니다.</p>`;
     h+=navBtns(true);
   }else if(k=='func'){
-    const ks=Object.keys(FUNC);
-    h=`<h2>안 되는 기능이 있나요?</h2><p>하나라도 안 되면 '기스' 가격에서 시작해 항목마다 차감됩니다. 해당하는 것을 모두 고르세요.</p><div class="opts">`+
-      ks.map(f=>opt('func',f,FUNC[f][0],FUNC[f][1],icon(f),true)).join('')+noneBtn('func','모두 정상','위 기능이 모두 잘 됨',icon('ok'))+`</div>`+navBtns('func' in A);
+    const FL=fnList(),ks=Object.keys(FL);
+    h=`<h2>안 되는 기능이 있나요?</h2><p>${ap?'하나라도 안 되면 액파 가격에서 시작해 항목마다 차감됩니다.':'하나라도 안 되면 액파 가격으로 매입됩니다.'} 해당하는 것을 모두 고르세요.</p><div class="opts">`+
+      ks.map(f=>opt('func',f,FL[f][0],FL[f][1],icon(f),true)).join('')+noneBtn('func','모두 정상','위 기능이 모두 잘 됨',icon('ok'))+`</div>`+navBtns('func' in A);
   }else if(k=='cam'){
     h=`<h2>뒷면 카메라는 괜찮나요?</h2><p>카메라 앱에서 광각(0.5배)·일반(1배)·망원(2배 이상)을 하나씩 눌러 흰 벽을 찍어 보세요.</p><div class="opts">`+
       Object.keys(CAM).map(d=>opt('cam',d,CAM[d][0],CAM[d][1],camPic(d),true)).join('')+
