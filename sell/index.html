@@ -177,7 +177,7 @@ function seq(){ /* 단계별 가격 변화 */
   if('crack' in A)add('crack',A.crack===true?'액정 깨짐':A.crack==='scr'?'액정 미세기스':ap?'액정 깨짐·기스 없음':'액정 깨짐 없음');
   if('disp' in A)add('disp',A.disp.length?'화면 '+L(DISP,A.disp):'화면 표시 정상');
   if('back' in A)add('back',A.back===true?'뒤판 깨짐':A.back==='scr'?'뒤판 미세기스':'뒤판 정상');
-  if('hist' in A){const H=histCnt(A.hist);add('hist',!H.g&&!H.u?'수리이력 없음':'수리이력: '+[H.u?'알 수 없는 부품 '+H.u+'건':'',H.g?'정품 부품 '+H.g+'건'+(H.g>=3?' (사설 1건으로 계산)':''):''].filter(Boolean).join(', '))}
+  if('hist' in A){const H=histCnt(A.hist);add('hist',!H.g&&!H.u?'수리이력 없음':'수리이력: '+[H.u?'알 수 없는 부품 '+H.u+'건':'',H.g?'정품 부품 '+H.g+'건'+(H.g>=3?' (사설 1건으로 계산)':''):''].filter(Boolean).join(', ')+((H.g||H.u)&&S.m&&S.m.dd?' · 액파 가격에서 시작, 부품 차감 -'+(()=>{let g=H.g,u=H.u;if(g>=3){u++;g=0}return u*X(S.m.dd.u)+g*X(S.m.dd.g)})()+'만원':''))}
   if('func' in A)add('func',A.func.length?'기능: '+L(FUNC,A.func):'기능 정상');
   if('cam' in A)add('cam',A.cam.length?L(CAM,A.cam):'카메라 정상');
   if('bat' in A)add('bat','배터리 성능 '+A.bat+'%');
