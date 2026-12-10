@@ -135,6 +135,7 @@ function eTrig(a){
 function calc(a,F){ /* F: 처음부터 액파 기준으로 계산 (결과 표 보여주기용) */
   const m=S.m,c=m&&m.caps[S.c];if(!c)return null;
   if(a.power===false)return{stop:true};
+  if(a.power==='dead')return{na:true,shop:true};  // 전원 안 켜짐: 매장 확인
   if(m.br!='apple'){
     let base,lp=false;
     if((a.disp||[]).length&&c.Li!=null&&a.lcd){ /* 폴드·플립 화면 불량: 내부 / 내·외부 LCD 가격 */
@@ -199,7 +200,7 @@ function seq(){ /* 단계별 가격 변화 */
   const F=useE(),out=[],a={};let prev=calc({},F);
   const add=(k,label)=>{a[k]=S.ans[k];const now=calc(a,F);out.push({label,now,prev});prev=now};
   const A=S.ans,ap=isApple(),L=(o,ks)=>ks.map(k=>o[k][0]).join('·');
-  if('power' in A)add('power',A.power?'전원·계정 정상':'전원 불량 또는 잠금');
+  if('power' in A)add('power',A.power===true?'전원·계정 정상':A.power==='dead'?'전원 안 켜짐':'분실·잠금');
   if('crack' in A)add('crack',A.crack===true?'액정 깨짐':A.crack==='scr'?(ap?'액정 미세기스':'액정 기스'):'액정 깨짐·기스 없음');
   if('disp' in A)add('disp',A.disp.length?'화면 '+L(DISP,A.disp)+(!ap&&A.disp.includes('off')?' (기능·카메라 확인 불가 차감)':''):'화면 표시 정상');
   if('lcd' in A&&!skip('lcd'))add('lcd',LCDW()[A.lcd][0]+' 불량');
@@ -315,11 +316,13 @@ function render(){
     }
     h+=`<div class="nav"><span></span><button type="button" class="go" id="next" ${m&&S.c!=null?'':'disabled'}>상태 체크 시작</button></div>`;
   }else if(k=='power'){
-    h=`<h2>전원이 켜지고 계정 잠금이 없나요?</h2><p>분실·도난 신고, 사용 정지, iCloud·삼성 계정 잠금, 유심 잠금이 있으면 매입할 수 없습니다.</p><div class="opts">`+
+    h=`<h2>전원이 켜지고 계정 잠금이 없나요?</h2><p>분실·도난 신고, 사용 정지, iCloud·삼성 계정 잠금, 유심 잠금이 있으면 매입할 수 없습니다. 전원이 안 켜지는 폰은 매장에서 직접 확인합니다.</p><div class="opts">`+
       opt('power',true,'네, 정상입니다','전원이 켜지고 초기화할 수 있음',phone(sh,{id:2}))+
-      opt('power',false,'아니요','전원 불량, 분실·잠금 등',`<svg viewBox="0 0 320 400">${phone(sh,{id:3}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}<circle cx="160" cy="200" r="70" fill="none" stroke="#C62828" stroke-width="16"/><line x1="112" y1="248" x2="208" y2="152" stroke="#C62828" stroke-width="16"/></svg>`)+`</div>`;
-    if(A.power===false)h+=`<div class="stop"><b>이 상태는 매입이 어렵습니다.</b><br>잠금 해제나 수리 가능 여부는 ${esc(D.phone)}로 문의해 주세요.</div>`;
-    h+=navBtns('power' in A&&A.power);
+      opt('power','dead','전원이 안 켜짐','충전해도 화면이 안 켜짐',phone(sh,{id:4,dmg:{off:1}}))+
+      opt('power',false,'분실·잠금','분실·도난, 계정·유심 잠금',`<svg viewBox="0 0 320 400">${phone(sh,{id:3}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}<circle cx="160" cy="200" r="70" fill="none" stroke="#C62828" stroke-width="16"/><line x1="112" y1="248" x2="208" y2="152" stroke="#C62828" stroke-width="16"/></svg>`)+`</div>`;
+    if(A.power===false)h+=`<div class="stop"><b>분실·잠금 폰은 매입할 수 없습니다.</b><br>잠금 해제 가능 여부는 ${esc(D.phone)}로 문의해 주세요.</div>`;
+    if(A.power==='dead')h+=`<div class="stop"><b>전원이 안 켜지는 폰은 매장에서 직접 확인 후 안내해 드립니다.</b><br>방문 전 ${esc(D.phone)}로 문의해 주세요.</div>`;
+    h+=navBtns(A.power===true);
   }else if(k=='crack'){
     if(ap){
       h=`<h2>액정 유리 상태는 어떤가요?</h2><p>밝은 곳에서 화면을 비스듬히 비춰 보세요. 아이폰은 작은 잔기스가 있어도 '기스' 가격으로 매입됩니다.</p><div class="opts">`+
@@ -417,7 +420,7 @@ $('card').addEventListener('click',e=>{
   else if(b.dataset.k){const k=b.dataset.k,v=b.dataset.v;
     if(b.dataset.multi){if(v=='none')S.ans[k]=[];else{const a=(S.ans[k]||[]).filter(x=>x!==v);if(a.length==(S.ans[k]||[]).length)a.push(v);S.ans[k]=a}}
     else S.ans[k]=v==='true'?true:v==='false'?false:v;
-    if(k=='power'&&v==='false')S.ans={power:false}}
+    if(k=='power'&&v!=='true')S.ans={power:S.ans.power}}
   else if(b.id=='next'){go(1);return}
   else if(b.id=='back'){go(-1);return}
   else if(b.id=='reset'){S.step=0;S.ans={};S.m=null;S.c=null;S.q='';render();return}
