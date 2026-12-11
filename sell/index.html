@@ -112,7 +112,7 @@ const isApple=()=>!!S.m&&S.m.br=='apple';
 
 /* ---------- 항목 ---------- */
 const DISP={off:['화면 안 나옴','화면이 까맣게 나와 기능 확인을 할 수 없음'],line:['줄','세로나 가로로 선이 생김'],dot:['점','밝은 점·검은 점·불량 화소'],ghost:['잔상','이전 화면이 흐릿하게 남음'],stain:['멍','얼룩·번짐·검은 멍'],touch:['터치 불량','눌러도 반응이 없거나 저절로 눌림']};
-const EXT={A:['외관 깨끗','기스가 거의 보이지 않음'],B:['생활기스','가까이 보면 잔기스가 있음'],C:['기스 많음·찍힘','눈에 띄는 기스나 모서리 찍힘']};
+const EXT={A:['테두리·뒷면 깨끗','기스가 거의 보이지 않음'],B:['테두리·뒷면 생활기스','가까이 보면 잔기스가 있음'],C:['기스 많음·찍힘','눈에 띄는 기스나 모서리 찍힘']};
 const EXT_APPLE={A:['테두리 깨끗','옆면 금속에 기스가 거의 없음'],B:['테두리 생활기스','가까이 보면 잔기스가 있음'],C:['테두리 찍힘·벗겨짐','눈에 띄는 찍힘이나 도색 벗겨짐']};
 const PARTS={screen:'디스플레이 (화면)',battery:'배터리',camera:'카메라',etc:'그 외 부품'};
 const HV={n:'없음',g:'정품 부품',u:'알 수 없는 부품'};
@@ -155,7 +155,7 @@ function calc(a,F){ /* F: 처음부터 액파 기준으로 계산 (결과 표 �
     if(!lp){
       if(a.back===true&&c.bk!=null)base=num(c.E)!=null?c.E+c.bk:null;
       else if(F||eTrig(a))base=num(c.E);
-      else if(a.ext==='B')base=num(c.B);
+      else if(a.ext==='B')base=num(c.B)??num(c.E);  // 중고 가격이 없으면 액파 가격
       else if(a.ext==='C')base=num(c.E);
       else base=num(c.A)??num(c.B);
     }
@@ -175,7 +175,7 @@ function calc(a,F){ /* F: 처음부터 액파 기준으로 계산 (결과 표 �
   }else{
     let g=a.ext||'A';
     if(b!=null&&dd.bBp!=null){if(b<dd.bBp)g='C';else if(b<90&&g=='A')g='B'}
-    base=g=='B'?num(c.B):g=='C'?(num(c.U)??num(c.E)):(num(c.A)??num(c.B));
+    base=g=='B'?(num(c.B)??num(c.E)):g=='C'?(num(c.U)??num(c.E)):(num(c.A)??num(c.B));
   }
   if(base==null)return{na:true};
   const H=histCnt(a.hist);let gN=H.g,uN=H.u;
@@ -283,7 +283,7 @@ const SETTINGS=`<svg viewBox="0 0 150 240" role="img" aria-label="설정 화면 
 function bench(){
   const m=S.m,A=S.ans,sh=m?m.s:'island',k=cur();
   const dmg={crack:A.crack===true};(A.disp||[]).forEach(d=>dmg[d]=1);
-  if(A.crack==='scr')dmg.scr=1;else if(A.ext)dmg.scr={A:0,B:1,C:2}[A.ext];
+  if(A.crack==='scr')dmg.scr=1;
   const cm={};(A.cam||[]).forEach(d=>cm[d]=1);
   const backHit=A.back===true||A.back==='scr';
   const frontHit=dmg.crack||dmg.scr||(A.disp||[]).length;
@@ -325,11 +325,11 @@ function render(){
     h+=navBtns(A.power===true);
   }else if(k=='crack'){
     if(ap){
-      h=`<h2>액정 유리 상태는 어떤가요?</h2><p>밝은 곳에서 화면을 비스듬히 비춰 보세요. 아이폰은 작은 잔기스가 있어도 '기스' 가격으로 매입됩니다.</p><div class="opts">`+
+      h=`<h2>액정 유리 상태는 어떤가요?</h2><p>밝은 곳에서 화면을 비스듬히 비춰 보세요. <b>중고 등급은 화면에 약한 기스도 없어야 합니다.</b> 아주 가는 기스라도 보이면 '미세기스 있음'을 골라 주세요.</p><div class="opts">`+
         opt('crack',false,'깨짐·기스 없음','유리가 깨끗함',phone(sh,{id:4}))+opt('crack','scr','미세기스 있음','비춰 보면 잔기스가 보임',phone(sh,{dmg:{scr:1},id:30}))+opt('crack',true,'깨짐 있음','금, 파손, 들뜸',phone(sh,{dmg:{crack:1},id:5}))+`</div>`+navBtns('crack' in A);
     }else{
-      h=`<h2>액정 유리 상태는 어떤가요?</h2><p>밝은 곳에서 화면을 비스듬히 비춰 보세요. 기스가 있거나 깨졌으면 액파 가격으로 매입됩니다.</p><div class="opts">`+
-        opt('crack',false,'깨짐·기스 없음','유리가 깨끗함',phone(sh,{id:4}))+opt('crack','scr','기스 있음','비춰 보면 기스가 보임',phone(sh,{dmg:{scr:2},id:30}))+opt('crack',true,'깨짐 있음','금, 파손, 들뜸',phone(sh,{dmg:{crack:1},id:5}))+`</div>`+navBtns('crack' in A);
+      h=`<h2>액정 유리 상태는 어떤가요?</h2><p>밝은 곳에서 화면을 비스듬히 비춰 보세요. <b>중고 등급은 화면에 약한 기스도 없어야 합니다.</b> 아주 가는 기스라도 보이면 '기스 있음'을 골라 주세요. 기스가 있거나 깨졌으면 액파 가격으로 매입됩니다.</p><div class="opts">`+
+        opt('crack',false,'깨짐·기스 없음','유리가 깨끗함',phone(sh,{id:4}))+opt('crack','scr','기스 있음 (약기스 포함)','비춰 보면 가는 기스라도 보임',phone(sh,{dmg:{scr:2},id:30}))+opt('crack',true,'깨짐 있음','금, 파손, 들뜸',phone(sh,{dmg:{crack:1},id:5}))+`</div>`+navBtns('crack' in A);
     }
   }else if(k=='disp'){
     const ks=Object.keys(DISP);
@@ -369,8 +369,8 @@ function render(){
     <input class="search" id="bat" type="number" inputmode="numeric" min="1" max="100" placeholder="예: 87" value="${A.bat??''}" style="max-width:200px;font-size:22px;font-weight:700">`+navBtns(A.bat!=null);
   }else if(k=='ext'){
     const E=ap?EXT_APPLE:EXT;
-    h=`<h2>${ap?'옆 테두리 상태는 어떤가요?':'외관 상태는 어떤가요?'}</h2><p>${ap?'화면과 뒤판은 깨끗하다고 하셨어요. 마지막으로 옆면 금속 테두리를 봐 주세요.':'밝은 곳에서 화면과 테두리를 비스듬히 보며 고르세요.'}</p><div class="opts">`+
-      Object.entries(E).map(([e,[t,d]],i)=>opt('ext',e,t,d,phone(sh,{dmg:{scr:i},id:14+i}))).join('')+`</div>`+navBtns('ext' in A);
+    h=`<h2>${ap?'옆 테두리 상태는 어떤가요?':'외관 상태는 어떤가요?'}</h2><p>${ap?'화면과 뒤판은 깨끗하다고 하셨어요. 마지막으로 옆면 금속 테두리를 봐 주세요.':'화면은 깨끗하다고 하셨어요. 테두리와 뒷면을 비스듬히 보며 고르세요.'}</p><div class="opts">`+
+      Object.entries(E).map(([e,[t,d]],i)=>opt('ext',e,t,d,phone(sh,{back:1,bscr:i>0,id:14+i}))).join('')+`</div>`+navBtns('ext' in A);
   }else{
     const r=calc(A),rows=seq(),F=useE();const start=calc({},F);
     h=`<h2>${r&&r.p?'예상 매입가는 '+r.p+'만원입니다':'매장에서 확인 후 가격을 안내해 드립니다'}</h2><p>${esc(m.n)} · ${esc(m.caps[S.c].c)} · ${esc(D.date)} 기준</p><table><tbody>`+
